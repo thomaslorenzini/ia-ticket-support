@@ -1,0 +1,11 @@
+# Secrets : la clé d'API ne doit jamais être publiée
+.env
+
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
