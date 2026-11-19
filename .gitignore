@@ -12,3 +12,7 @@ __pycache__/
 
 # Données brutes téléchargées (volumineuses, re-téléchargeables)
 data/raw/
+
+.vscode/
+.python-version
+uv.lock
