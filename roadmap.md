@@ -2,6 +2,7 @@
 
 > **Classification (TP2, TP3) × Sorties structurées (TP6)**
 > Consignes complètes : [projet-cours-utile/Projet.md](projet-cours-utile/Projet.md)
+> **État d'avancement, décisions et résultats mesurés : [JOURNAL.md](JOURNAL.md)** (dont la section « Passage de relais »).
 
 Ce document répond à trois questions : **de quoi parle le sujet**, **quel est le lien avec le cours**, et **comment s'y prendre, étape par étape**. Il distingue ce qui est un **fait** (vérifié dans les consignes, le cours ou la fiche du jeu de données), une **hypothèse** (à vérifier en ouvrant les données) et une **recommandation** (mon avis, discutable).
 

@@ -146,3 +146,89 @@ Source : [Tobi-Bueck/customer-support-tickets](https://huggingface.co/datasets/T
 - **`portee_impact` :** à supprimer, ou à simplifier en `bool`.
 - **`type_probleme` :** `how_to_or_information` (22 %) et `security_or_data_breach` (18 %) sont dispersés sur tous les services. Un découpage plus fin est à étudier.
 - **Prochaine étape :** extraire les 1 200 tickets d'entraînement, entraîner sur ces fiches et évaluer sur `valid`, pour décider des champs à partir d'une mesure fiable.
+
+---
+
+## 2026-11-19 — Schéma v1 figé et toutes les extractions Haiku
+
+Objectif : faire **en une fois tout ce qui demande la clé d'API**, pour que la suite du projet puisse se faire sans clé, à partir des fichiers.
+
+### Schéma v1 (`src/llm.py`, `FicheTicket`)
+
+Changements par rapport à la v0, d'après le diagnostic sur 200 tickets :
+
+- **`portee_impact` → `impact_large: bool`** (« plusieurs personnes, une équipe ou toute l'organisation touchées ? »).
+  - **Pourquoi :** en v0, il valait `unknown` dans 61 % des cas.
+  - **Fait :** en v1, il vaut vrai dans 40 % des cas sur les 50 premiers tickets : le champ est maintenant informatif.
+- **`type_probleme`** :
+  - `how_to_or_information` (22 % des tickets en v0, dispersé sur tous les services) est séparé en **`product_question`** (caractéristiques, compatibilité, conditions d'un produit) et **`technical_guidance`** (aide ou tutoriel pour utiliser ou configurer) ;
+  - ajout de **`data_or_reporting_issue`**, car beaucoup de tickets parlent d'analyse de données ;
+  - les nouvelles valeurs sont définies dans la `description` du champ.
+- **`nature` : essai raté, retour à la formulation v0.**
+  - Une définition plus détaillée de *problem* (« persiste malgré des tentatives de résolution ») a fait chuter l'accord avec la colonne `type` de **78 % à 62 %**, mesuré sur les mêmes 50 tickets. Presque tous les tickets synthétiques disent avoir « déjà essayé » quelque chose, donc tout partait en *problem*.
+  - Avec la formulation v0 : 82 % sur ces 50 tickets.
+  - **Leçon :** une consigne « plus précise » n'est pas forcément meilleure. Elle se mesure.
+- **`ton`** : gardé, puisque le sujet l'impose, même s'il est presque inutile (voir v0).
+- La v0 est conservée sous le nom `FicheTicketV0`, pour pouvoir reproduire le diagnostic.
+
+### Les trois tâches LLM (`TACHES` dans `src/llm.py`)
+
+| Tâche | Rôle | Prompt |
+|---|---|---|
+| `fiche` | **approche A** : Haiku remplit la fiche, le classifieur décidera | zero-shot (rôle, règles, balises `<ticket>`, protection contre l'injection) |
+| `fiche_fewshot` | **expérience générative** : même fiche, avec 3 exemples résolus | les 3 exemples viennent du jeu **d'entraînement** (id_source 432, 758, 495), fiches remplies à la main |
+| `service` | **approche B** : Haiku choisit seul le service | uniquement le **nom** des 10 services, sans description inventée par nous, pour ne pas fausser la comparaison |
+
+Réglages communs : `claude-haiku-5-5`, `effort="low"`, pas de `temperature` (refusée par le modèle), 25 appels en parallèle.
+
+### Extractions réalisées (`scripts/extraire_fiches.py`)
+
+| Fichier | Contenu | Tickets | Erreurs | Coût |
+|---|---|---|---|---|
+| `data/fiches_v1_train.csv` | fiches zero-shot | 1 200 | 0 | 0,235 $ |
+| `data/fiches_v1_valid.csv` | fiches zero-shot | 400 | 0 | 0,079 $ |
+| `data/fiches_v1_test.csv` | fiches zero-shot | 400 | 0 | 0,078 $ |
+| `data/fiches_v1_fewshot_valid.csv` | fiches few-shot | 400 | 0 | 0,104 $ |
+| `data/fiches_v1_valid_stabilite.csv` | 2e extraction des 50 premiers tickets de valid | 50 | 0 | 0,010 $ |
+| `data/service_llm_valid.csv` | approche B | 400 | 0 | 0,030 $ |
+| `data/service_llm_test.csv` | approche B | 400 | 0 | 0,030 $ |
+
+- **Fait :** l'ensemble a pris **environ 3 minutes** et coûté **0,57 $** (environ 0,64 $ en comptant les essais v0 et v1).
+- **Fait :** 1 735 tokens envoyés en moyenne par fiche (le schéma v1 est plus long que la v0), et environ 2 900 en few-shot.
+
+### Premiers résultats, sans entraînement, sur VALID uniquement
+
+Le jeu **test n'a pas été regardé** : il ne sert qu'une fois, à la fin, pour toutes les approches.
+
+- **Stabilité sans température** : sur 50 tickets extraits deux fois, **82 % des fiches sont strictement identiques**. Par champ, l'accord va de 94 % (`urgence_exprimee`) à 100 % (`mentionne_argent`).
+  - → C'est la réponse chiffrée à « pourquoi pas température 0 ? ».
+- **`nature` contre la colonne `type`** sur les 400 tickets de validation : **69 % en zero-shot, 68 % en few-shot**.
+  - → Les 3 exemples n'aident pas ce champ.
+  - ⚠️ Le 82 % mesuré sur les 50 premiers tickets était trop optimiste. Avec 50 tickets, un écart de quelques points n'est pas significatif (TP6 §7.1).
+- **Approche B (LLM seul)** sur VALID : **exactitude de 0,29, F1 macro de 0,20**.
+  - Pour comparaison : baseline 0,04 et TF-IDF environ 0,30 (découpage par groupes, mesuré plus haut).
+  - Haiku envoie **la moitié des tickets (202 sur 400) vers Technical Support**, et presque jamais vers Returns and Exchanges (2) ou Human Resources (1).
+  - Sans connaître les conventions de ce support, il range par défaut dans le service le plus « technique ».
+
+### Ce qui n'a PAS été fait (volontairement)
+
+- **Aucun classifieur entraîné** sur les fiches, et aucune évaluation sur le jeu test : c'est la suite, sans clé.
+
+---
+
+## Passage de relais : ce qui reste à faire, sans clé d'API
+
+Tout ce qui suit se fait à partir des fichiers `data/*.csv` :
+
+1. **Approche A : classifieur sur les fiches**
+   - entraîner sur `fiches_v1_train.csv` avec les colonnes de `FicheTicket` et la cible `queue` d'`echantillon.csv`, jointure sur `id_source` ;
+   - comparer régression logistique, arbre et XGBoost, et régler les hyperparamètres sur valid ou en validation croisée ;
+   - regarder l'importance des variables et SHAP.
+2. **Approche C : TF-IDF + régression logistique** sur le texte de `echantillon.csv`, même découpage.
+3. **Évaluation finale, une seule fois, sur test** : baseline, A, B (`service_llm_test.csv`) et C. Mesures : F1 macro, exactitude, matrices de confusion.
+4. **Expérience générative** :
+   - annoter à la main environ 60 tickets de valid, à deux, séparément ;
+   - mesurer la justesse champ par champ de `fiches_v1_valid.csv` (zero-shot) et de `fiches_v1_fewshot_valid.csv` (few-shot).
+5. **Application Streamlit** : la page « Expériences » ne demande pas de clé. L'analyse d'un nouveau ticket **demande une clé** : soit le binôme crée la sienne, soit un mode démo sur des tickets déjà extraits.
+
+**Si le schéma ou un prompt change**, il faut ré-extraire, donc une clé (environ 3 minutes, environ 0,60 $).

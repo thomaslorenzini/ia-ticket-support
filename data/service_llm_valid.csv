@@ -1,0 +1,401 @@
+id_source,erreur,stop_reason,tokens_entree,tokens_sortie,cout,service
+1330,,end_turn,686,14,7.560000000000001e-05,Technical Support
+1119,,end_turn,628,14,6.980000000000002e-05,Technical Support
+675,,end_turn,747,14,8.170000000000001e-05,Technical Support
+1029,,end_turn,603,14,6.730000000000001e-05,Technical Support
+900,,end_turn,702,14,7.72e-05,Technical Support
+1248,,end_turn,587,20,6.87e-05,Sales and Pre-Sales
+815,,end_turn,730,20,8.3e-05,Service Outages and Maintenance
+731,,end_turn,755,13,8.2e-05,Product Support
+1547,,end_turn,571,15,6.46e-05,General Inquiry
+42,,end_turn,724,14,7.94e-05,Technical Support
+21,,end_turn,760,13,8.25e-05,IT Support
+151,,end_turn,737,14,8.07e-05,Technical Support
+1142,,end_turn,714,20,8.14e-05,Service Outages and Maintenance
+291,,end_turn,758,20,8.58e-05,Service Outages and Maintenance
+17,,end_turn,732,20,8.32e-05,Sales and Pre-Sales
+720,,end_turn,724,14,7.94e-05,Technical Support
+67,,end_turn,689,14,7.59e-05,Technical Support
+465,,end_turn,765,20,8.65e-05,Service Outages and Maintenance
+919,,end_turn,692,14,7.620000000000001e-05,Technical Support
+921,,end_turn,636,14,7.06e-05,Technical Support
+929,,end_turn,715,13,7.8e-05,IT Support
+1463,,end_turn,611,16,6.91e-05,Billing and Payments
+1098,,end_turn,731,14,8.010000000000001e-05,Technical Support
+762,,end_turn,768,14,8.380000000000002e-05,Technical Support
+691,,end_turn,728,14,7.98e-05,Technical Support
+1969,,end_turn,715,13,7.8e-05,IT Support
+1752,,end_turn,587,14,6.57e-05,Technical Support
+1694,,end_turn,680,13,7.45e-05,IT Support
+1851,,end_turn,735,13,8e-05,IT Support
+2230,,end_turn,655,20,7.55e-05,Service Outages and Maintenance
+1961,,end_turn,677,14,7.47e-05,Technical Support
+2110,,end_turn,728,20,8.28e-05,Sales and Pre-Sales
+1772,,end_turn,681,20,7.810000000000001e-05,Sales and Pre-Sales
+1940,,end_turn,589,16,6.69e-05,Billing and Payments
+2242,,end_turn,658,14,7.28e-05,Technical Support
+2037,,end_turn,699,13,7.64e-05,IT Support
+2115,,end_turn,690,14,7.6e-05,Technical Support
+1886,,end_turn,667,20,7.670000000000001e-05,Sales and Pre-Sales
+2260,,end_turn,622,14,6.92e-05,Technical Support
+2734,,end_turn,747,14,8.170000000000001e-05,Technical Support
+2281,,end_turn,618,14,6.88e-05,Technical Support
+2026,,end_turn,753,20,8.53e-05,Service Outages and Maintenance
+2296,,end_turn,729,14,7.99e-05,Technical Support
+2508,,end_turn,618,14,6.88e-05,Technical Support
+2315,,end_turn,675,14,7.45e-05,Technical Support
+2368,,end_turn,723,14,7.93e-05,Technical Support
+2657,,end_turn,636,14,7.06e-05,Technical Support
+2611,,end_turn,722,20,8.22e-05,Service Outages and Maintenance
+2861,,end_turn,721,14,7.910000000000001e-05,Technical Support
+2796,,end_turn,668,14,7.379999999999999e-05,Technical Support
+3271,,end_turn,585,14,6.55e-05,Technical Support
+3301,,end_turn,730,20,8.3e-05,Sales and Pre-Sales
+2938,,end_turn,693,14,7.63e-05,Technical Support
+3252,,end_turn,733,15,8.08e-05,General Inquiry
+3239,,end_turn,634,16,7.14e-05,Billing and Payments
+3044,,end_turn,663,15,7.379999999999999e-05,General Inquiry
+3083,,end_turn,693,20,7.93e-05,Sales and Pre-Sales
+3115,,end_turn,674,14,7.44e-05,Technical Support
+3156,,end_turn,707,20,8.07e-05,Sales and Pre-Sales
+3263,,end_turn,688,20,7.879999999999999e-05,Service Outages and Maintenance
+3348,,end_turn,715,14,7.85e-05,Technical Support
+3417,,end_turn,743,14,8.13e-05,Technical Support
+3391,,end_turn,729,13,7.94e-05,IT Support
+3577,,end_turn,729,14,7.99e-05,Technical Support
+3536,,end_turn,745,20,8.45e-05,Sales and Pre-Sales
+3499,,end_turn,640,20,7.4e-05,Sales and Pre-Sales
+3466,,end_turn,696,20,7.960000000000001e-05,Service Outages and Maintenance
+3679,,end_turn,718,14,7.879999999999999e-05,Technical Support
+3576,,end_turn,707,14,7.77e-05,Technical Support
+3687,,end_turn,639,13,7.04e-05,Product Support
+3763,,end_turn,594,14,6.64e-05,Technical Support
+3830,,end_turn,738,14,8.08e-05,Technical Support
+3872,,end_turn,777,14,8.47e-05,Technical Support
+3911,,end_turn,692,14,7.620000000000001e-05,Technical Support
+4042,,end_turn,732,14,8.02e-05,Technical Support
+4327,,end_turn,666,13,7.310000000000002e-05,Product Support
+4089,,end_turn,741,14,8.11e-05,Technical Support
+4179,,end_turn,723,14,7.93e-05,Technical Support
+4306,,end_turn,587,20,6.87e-05,Sales and Pre-Sales
+5574,,end_turn,608,14,6.780000000000001e-05,Technical Support
+4415,,end_turn,583,20,6.83e-05,Sales and Pre-Sales
+4531,,end_turn,637,14,7.07e-05,Technical Support
+4901,,end_turn,718,14,7.879999999999999e-05,Technical Support
+5640,,end_turn,616,14,6.86e-05,Technical Support
+5460,,end_turn,632,20,7.32e-05,Sales and Pre-Sales
+4977,,end_turn,752,14,8.22e-05,Technical Support
+4728,,end_turn,714,15,7.890000000000001e-05,General Inquiry
+5511,,end_turn,637,20,7.37e-05,Service Outages and Maintenance
+5116,,end_turn,671,14,7.410000000000001e-05,Technical Support
+4987,,end_turn,667,14,7.37e-05,Technical Support
+5484,,end_turn,747,14,8.170000000000001e-05,Technical Support
+5277,,end_turn,613,20,7.130000000000001e-05,Sales and Pre-Sales
+5105,,end_turn,706,14,7.76e-05,Technical Support
+5929,,end_turn,677,15,7.52e-05,General Inquiry
+6125,,end_turn,669,20,7.69e-05,Service Outages and Maintenance
+5759,,end_turn,742,20,8.42e-05,Sales and Pre-Sales
+5799,,end_turn,647,14,7.170000000000001e-05,Technical Support
+6309,,end_turn,629,20,7.290000000000001e-05,Sales and Pre-Sales
+6078,,end_turn,600,16,6.8e-05,Billing and Payments
+5681,,end_turn,624,13,6.890000000000001e-05,IT Support
+5856,,end_turn,670,15,7.45e-05,General Inquiry
+5910,,end_turn,744,14,8.14e-05,Technical Support
+6699,,end_turn,585,14,6.55e-05,Technical Support
+6723,,end_turn,684,14,7.54e-05,Technical Support
+6872,,end_turn,624,14,6.94e-05,Technical Support
+6439,,end_turn,674,14,7.44e-05,Technical Support
+7101,,end_turn,677,13,7.42e-05,IT Support
+6586,,end_turn,708,14,7.78e-05,Technical Support
+6628,,end_turn,717,20,8.170000000000001e-05,Service Outages and Maintenance
+6715,,end_turn,658,14,7.28e-05,Technical Support
+6500,,end_turn,667,20,7.670000000000001e-05,Service Outages and Maintenance
+6817,,end_turn,651,13,7.16e-05,IT Support
+7530,,end_turn,723,13,7.879999999999999e-05,IT Support
+7521,,end_turn,585,20,6.85e-05,Sales and Pre-Sales
+6818,,end_turn,684,13,7.49e-05,IT Support
+7855,,end_turn,715,16,7.95e-05,Billing and Payments
+7190,,end_turn,722,15,7.97e-05,General Inquiry
+7107,,end_turn,711,14,7.810000000000001e-05,Technical Support
+7005,,end_turn,744,20,8.44e-05,Sales and Pre-Sales
+7216,,end_turn,732,14,8.02e-05,Technical Support
+7202,,end_turn,682,14,7.52e-05,Technical Support
+7460,,end_turn,674,20,7.740000000000001e-05,Service Outages and Maintenance
+7572,,end_turn,727,20,8.27e-05,Sales and Pre-Sales
+7651,,end_turn,724,14,7.94e-05,Technical Support
+8360,,end_turn,599,14,6.69e-05,Technical Support
+7852,,end_turn,728,14,7.98e-05,Technical Support
+7918,,end_turn,618,13,6.83e-05,Product Support
+7964,,end_turn,649,13,7.14e-05,IT Support
+8067,,end_turn,715,13,7.8e-05,Product Support
+8662,,end_turn,649,14,7.19e-05,Technical Support
+8320,,end_turn,586,14,6.56e-05,Technical Support
+8207,,end_turn,744,13,8.09e-05,Product Support
+9148,,end_turn,731,14,8.010000000000001e-05,Technical Support
+8456,,end_turn,654,14,7.240000000000001e-05,Technical Support
+8444,,end_turn,704,14,7.740000000000001e-05,Technical Support
+9310,,end_turn,719,14,7.890000000000001e-05,Technical Support
+8624,,end_turn,574,15,6.49e-05,General Inquiry
+9950,,end_turn,604,20,7.04e-05,Service Outages and Maintenance
+8747,,end_turn,749,14,8.190000000000001e-05,Technical Support
+8975,,end_turn,668,13,7.329999999999999e-05,IT Support
+9982,,end_turn,720,20,8.2e-05,Service Outages and Maintenance
+8794,,end_turn,759,14,8.290000000000001e-05,Technical Support
+9130,,end_turn,741,15,8.16e-05,General Inquiry
+9431,,end_turn,696,20,7.960000000000001e-05,Service Outages and Maintenance
+10120,,end_turn,633,20,7.33e-05,Sales and Pre-Sales
+9629,,end_turn,669,14,7.390000000000001e-05,Technical Support
+9923,,end_turn,728,14,7.98e-05,Technical Support
+9751,,end_turn,661,14,7.310000000000002e-05,Technical Support
+10162,,end_turn,708,13,7.73e-05,Product Support
+9979,,end_turn,746,14,8.16e-05,Technical Support
+10458,,end_turn,660,16,7.4e-05,Billing and Payments
+10057,,end_turn,714,14,7.840000000000001e-05,Technical Support
+10668,,end_turn,648,16,7.28e-05,Billing and Payments
+10139,,end_turn,613,20,7.130000000000001e-05,Sales and Pre-Sales
+10222,,end_turn,730,20,8.3e-05,Sales and Pre-Sales
+10274,,end_turn,704,14,7.740000000000001e-05,Technical Support
+10820,,end_turn,688,13,7.53e-05,IT Support
+10835,,end_turn,691,14,7.61e-05,Technical Support
+10565,,end_turn,660,14,7.3e-05,Technical Support
+10466,,end_turn,665,14,7.35e-05,Technical Support
+10587,,end_turn,716,14,7.860000000000001e-05,Technical Support
+10574,,end_turn,685,14,7.55e-05,Technical Support
+11187,,end_turn,592,20,6.92e-05,Service Outages and Maintenance
+11076,,end_turn,677,14,7.47e-05,Technical Support
+10725,,end_turn,700,14,7.7e-05,Technical Support
+10649,,end_turn,673,14,7.43e-05,Technical Support
+10681,,end_turn,607,14,6.77e-05,Technical Support
+11191,,end_turn,679,14,7.49e-05,Technical Support
+11050,,end_turn,714,14,7.840000000000001e-05,Technical Support
+11133,,end_turn,709,14,7.790000000000001e-05,Technical Support
+11139,,end_turn,661,14,7.310000000000002e-05,Technical Support
+11054,,end_turn,596,20,6.96e-05,Sales and Pre-Sales
+11301,,end_turn,605,14,6.75e-05,Technical Support
+11200,,end_turn,744,20,8.44e-05,Sales and Pre-Sales
+11296,,end_turn,656,14,7.26e-05,Technical Support
+11640,,end_turn,728,14,7.98e-05,Technical Support
+11267,,end_turn,672,20,7.72e-05,Sales and Pre-Sales
+11325,,end_turn,579,14,6.49e-05,Technical Support
+11760,,end_turn,583,20,6.83e-05,Sales and Pre-Sales
+11364,,end_turn,719,14,7.890000000000001e-05,Technical Support
+11626,,end_turn,635,20,7.35e-05,Sales and Pre-Sales
+12092,,end_turn,727,20,8.27e-05,Sales and Pre-Sales
+11648,,end_turn,688,14,7.58e-05,Technical Support
+12296,,end_turn,629,18,7.19e-05,Returns and Exchanges
+11645,,end_turn,719,20,8.190000000000001e-05,Sales and Pre-Sales
+11368,,end_turn,604,20,7.04e-05,Sales and Pre-Sales
+12548,,end_turn,671,20,7.71e-05,Service Outages and Maintenance
+11697,,end_turn,677,20,7.77e-05,Sales and Pre-Sales
+12020,,end_turn,580,14,6.5e-05,Technical Support
+12798,,end_turn,594,13,6.59e-05,IT Support
+11841,,end_turn,653,14,7.23e-05,Technical Support
+12049,,end_turn,635,20,7.35e-05,Sales and Pre-Sales
+12584,,end_turn,714,13,7.790000000000001e-05,IT Support
+12111,,end_turn,680,16,7.6e-05,Billing and Payments
+12272,,end_turn,683,20,7.829999999999999e-05,Sales and Pre-Sales
+12869,,end_turn,733,14,8.03e-05,Technical Support
+12783,,end_turn,686,20,7.860000000000001e-05,Service Outages and Maintenance
+12779,,end_turn,650,13,7.15e-05,Product Support
+13032,,end_turn,615,20,7.15e-05,Sales and Pre-Sales
+12846,,end_turn,654,13,7.19e-05,IT Support
+12893,,end_turn,706,14,7.76e-05,Technical Support
+13122,,end_turn,723,15,7.98e-05,General Inquiry
+12876,,end_turn,585,20,6.85e-05,Service Outages and Maintenance
+12865,,end_turn,689,14,7.59e-05,Technical Support
+13846,,end_turn,612,14,6.82e-05,Technical Support
+13089,,end_turn,647,14,7.170000000000001e-05,Technical Support
+13058,,end_turn,655,20,7.55e-05,Sales and Pre-Sales
+13092,,end_turn,657,14,7.27e-05,Technical Support
+14101,,end_turn,653,14,7.23e-05,Technical Support
+13372,,end_turn,680,14,7.5e-05,Technical Support
+13414,,end_turn,658,14,7.28e-05,Technical Support
+13096,,end_turn,698,14,7.68e-05,Technical Support
+14102,,end_turn,611,14,6.809999999999999e-05,Technical Support
+13548,,end_turn,720,14,7.9e-05,Technical Support
+13881,,end_turn,702,20,8.02e-05,Service Outages and Maintenance
+13519,,end_turn,655,20,7.55e-05,Sales and Pre-Sales
+13565,,end_turn,691,14,7.61e-05,Technical Support
+14274,,end_turn,647,20,7.47e-05,Sales and Pre-Sales
+14026,,end_turn,699,13,7.64e-05,Product Support
+13608,,end_turn,628,16,7.080000000000001e-05,Billing and Payments
+14572,,end_turn,606,20,7.06e-05,Sales and Pre-Sales
+14730,,end_turn,643,14,7.13e-05,Technical Support
+14149,,end_turn,613,14,6.83e-05,Technical Support
+14377,,end_turn,589,16,6.69e-05,Billing and Payments
+14294,,end_turn,584,14,6.54e-05,Technical Support
+14975,,end_turn,658,20,7.58e-05,Service Outages and Maintenance
+15284,,end_turn,664,14,7.340000000000001e-05,Technical Support
+14691,,end_turn,685,14,7.55e-05,Technical Support
+14798,,end_turn,718,14,7.879999999999999e-05,Technical Support
+14748,,end_turn,729,14,7.99e-05,Technical Support
+15869,,end_turn,642,20,7.42e-05,Sales and Pre-Sales
+14806,,end_turn,616,20,7.159999999999999e-05,Sales and Pre-Sales
+16066,,end_turn,674,13,7.390000000000001e-05,IT Support
+15231,,end_turn,633,14,7.030000000000001e-05,Technical Support
+16359,,end_turn,725,14,7.95e-05,Technical Support
+15719,,end_turn,737,14,8.07e-05,Technical Support
+15544,,end_turn,698,13,7.63e-05,Product Support
+15419,,end_turn,705,13,7.7e-05,Product Support
+15798,,end_turn,754,20,8.54e-05,Sales and Pre-Sales
+15955,,end_turn,643,20,7.43e-05,Service Outages and Maintenance
+15576,,end_turn,664,20,7.64e-05,Sales and Pre-Sales
+16486,,end_turn,642,14,7.120000000000001e-05,Technical Support
+16357,,end_turn,721,13,7.860000000000001e-05,IT Support
+15311,,end_turn,732,14,8.02e-05,Technical Support
+16747,,end_turn,679,14,7.49e-05,Technical Support
+16770,,end_turn,763,14,8.329999999999999e-05,Technical Support
+16046,,end_turn,733,20,8.329999999999999e-05,Sales and Pre-Sales
+17008,,end_turn,594,20,6.94e-05,Sales and Pre-Sales
+17191,,end_turn,699,14,7.69e-05,Technical Support
+16835,,end_turn,675,14,7.45e-05,Technical Support
+16888,,end_turn,727,15,8.02e-05,General Inquiry
+17386,,end_turn,625,20,7.25e-05,Service Outages and Maintenance
+16955,,end_turn,696,14,7.66e-05,Technical Support
+16970,,end_turn,634,14,7.04e-05,Technical Support
+17605,,end_turn,720,14,7.9e-05,Technical Support
+17092,,end_turn,604,20,7.04e-05,Service Outages and Maintenance
+17818,,end_turn,706,16,7.860000000000001e-05,Billing and Payments
+17231,,end_turn,698,20,7.98e-05,Sales and Pre-Sales
+17761,,end_turn,638,13,7.030000000000001e-05,IT Support
+17341,,end_turn,664,14,7.340000000000001e-05,Technical Support
+17253,,end_turn,698,13,7.63e-05,IT Support
+17269,,end_turn,640,14,7.1e-05,Technical Support
+17464,,end_turn,699,14,7.69e-05,Technical Support
+17964,,end_turn,645,14,7.15e-05,Technical Support
+17890,,end_turn,590,14,6.6e-05,Technical Support
+17507,,end_turn,641,20,7.410000000000001e-05,Sales and Pre-Sales
+17520,,end_turn,653,20,7.53e-05,Sales and Pre-Sales
+18010,,end_turn,612,13,6.77e-05,Product Support
+17749,,end_turn,582,14,6.52e-05,Technical Support
+18021,,end_turn,733,13,7.98e-05,Product Support
+17925,,end_turn,641,14,7.110000000000001e-05,Technical Support
+17767,,end_turn,595,14,6.65e-05,Technical Support
+17992,,end_turn,585,14,6.55e-05,Technical Support
+18339,,end_turn,642,20,7.42e-05,Sales and Pre-Sales
+18079,,end_turn,667,14,7.37e-05,Technical Support
+18030,,end_turn,673,20,7.73e-05,Sales and Pre-Sales
+18326,,end_turn,606,20,7.06e-05,Sales and Pre-Sales
+18551,,end_turn,656,13,7.21e-05,IT Support
+18915,,end_turn,697,14,7.670000000000001e-05,Technical Support
+18037,,end_turn,672,20,7.72e-05,Service Outages and Maintenance
+19147,,end_turn,659,14,7.290000000000001e-05,Technical Support
+19349,,end_turn,668,20,7.68e-05,Sales and Pre-Sales
+18467,,end_turn,606,14,6.759999999999999e-05,Technical Support
+19471,,end_turn,648,14,7.18e-05,Technical Support
+18404,,end_turn,650,14,7.2e-05,Technical Support
+18478,,end_turn,671,20,7.71e-05,Service Outages and Maintenance
+18774,,end_turn,731,13,7.960000000000001e-05,Product Support
+19118,,end_turn,725,14,7.95e-05,Technical Support
+18625,,end_turn,647,14,7.170000000000001e-05,Technical Support
+19191,,end_turn,636,13,7.01e-05,IT Support
+19387,,end_turn,738,14,8.08e-05,Technical Support
+19024,,end_turn,665,20,7.65e-05,Sales and Pre-Sales
+19412,,end_turn,775,14,8.45e-05,Technical Support
+19686,,end_turn,728,14,7.98e-05,Technical Support
+19508,,end_turn,689,20,7.890000000000001e-05,Sales and Pre-Sales
+19747,,end_turn,653,20,7.53e-05,Sales and Pre-Sales
+19808,,end_turn,749,14,8.190000000000001e-05,Technical Support
+19810,,end_turn,711,15,7.860000000000001e-05,General Inquiry
+19851,,end_turn,685,20,7.85e-05,Sales and Pre-Sales
+19864,,end_turn,654,14,7.240000000000001e-05,Technical Support
+20020,,end_turn,683,20,7.829999999999999e-05,Service Outages and Maintenance
+21042,,end_turn,649,14,7.19e-05,Technical Support
+20243,,end_turn,657,14,7.27e-05,Human Resources
+20251,,end_turn,708,14,7.78e-05,Technical Support
+20426,,end_turn,722,14,7.92e-05,Technical Support
+20331,,end_turn,594,14,6.64e-05,Technical Support
+21072,,end_turn,628,14,6.980000000000002e-05,Technical Support
+20469,,end_turn,694,20,7.94e-05,Sales and Pre-Sales
+20511,,end_turn,738,20,8.379999999999999e-05,Sales and Pre-Sales
+20788,,end_turn,607,20,7.07e-05,Sales and Pre-Sales
+20586,,end_turn,662,14,7.32e-05,Technical Support
+21310,,end_turn,733,20,8.329999999999999e-05,Service Outages and Maintenance
+20491,,end_turn,714,14,7.840000000000001e-05,Technical Support
+21038,,end_turn,654,20,7.54e-05,Sales and Pre-Sales
+21054,,end_turn,645,14,7.15e-05,Technical Support
+21871,,end_turn,724,14,7.94e-05,Technical Support
+20902,,end_turn,641,14,7.110000000000001e-05,Technical Support
+21304,,end_turn,745,14,8.15e-05,Technical Support
+21077,,end_turn,654,16,7.340000000000001e-05,Billing and Payments
+21747,,end_turn,610,13,6.75e-05,IT Support
+22078,,end_turn,660,14,7.3e-05,Technical Support
+21333,,end_turn,682,13,7.47e-05,IT Support
+22366,,end_turn,629,14,6.99e-05,Technical Support
+22223,,end_turn,607,13,6.720000000000001e-05,IT Support
+23612,,end_turn,656,14,7.26e-05,Technical Support
+22576,,end_turn,671,16,7.510000000000001e-05,Billing and Payments
+22367,,end_turn,677,13,7.42e-05,Product Support
+22689,,end_turn,612,20,7.120000000000001e-05,Service Outages and Maintenance
+23808,,end_turn,707,14,7.77e-05,Technical Support
+23015,,end_turn,593,20,6.930000000000002e-05,Sales and Pre-Sales
+22945,,end_turn,836,14,9.06e-05,Technical Support
+22966,,end_turn,716,14,7.860000000000001e-05,Technical Support
+22807,,end_turn,646,20,7.460000000000001e-05,Sales and Pre-Sales
+23520,,end_turn,636,14,7.06e-05,Technical Support
+22792,,end_turn,711,15,7.860000000000001e-05,General Inquiry
+24305,,end_turn,724,13,7.890000000000001e-05,IT Support
+23913,,end_turn,716,15,7.910000000000001e-05,General Inquiry
+23070,,end_turn,592,20,6.92e-05,Service Outages and Maintenance
+23718,,end_turn,724,14,7.94e-05,Technical Support
+24184,,end_turn,608,20,7.080000000000001e-05,Sales and Pre-Sales
+24225,,end_turn,671,14,7.410000000000001e-05,Technical Support
+24232,,end_turn,637,14,7.07e-05,Technical Support
+24261,,end_turn,590,20,6.9e-05,Sales and Pre-Sales
+24579,,end_turn,717,20,8.170000000000001e-05,Service Outages and Maintenance
+25099,,end_turn,643,20,7.43e-05,Sales and Pre-Sales
+24659,,end_turn,721,14,7.910000000000001e-05,Technical Support
+24701,,end_turn,745,14,8.15e-05,Technical Support
+25625,,end_turn,654,14,7.240000000000001e-05,Technical Support
+24908,,end_turn,733,16,8.13e-05,Billing and Payments
+25879,,end_turn,720,20,8.2e-05,Sales and Pre-Sales
+25010,,end_turn,708,14,7.78e-05,Technical Support
+25138,,end_turn,674,14,7.44e-05,Technical Support
+25124,,end_turn,708,20,8.08e-05,Service Outages and Maintenance
+25105,,end_turn,701,14,7.71e-05,Technical Support
+25800,,end_turn,649,14,7.19e-05,Technical Support
+25268,,end_turn,667,20,7.670000000000001e-05,Sales and Pre-Sales
+25135,,end_turn,688,14,7.58e-05,Technical Support
+25364,,end_turn,650,14,7.2e-05,Technical Support
+25509,,end_turn,616,14,6.86e-05,Technical Support
+25502,,end_turn,671,13,7.360000000000001e-05,Product Support
+25505,,end_turn,663,20,7.63e-05,Sales and Pre-Sales
+25759,,end_turn,637,13,7.02e-05,Product Support
+25928,,end_turn,750,20,8.5e-05,Sales and Pre-Sales
+25934,,end_turn,630,14,7e-05,Technical Support
+25940,,end_turn,720,20,8.2e-05,Service Outages and Maintenance
+26418,,end_turn,620,20,7.2e-05,Sales and Pre-Sales
+26350,,end_turn,742,14,8.120000000000001e-05,Technical Support
+26419,,end_turn,674,20,7.740000000000001e-05,Sales and Pre-Sales
+25895,,end_turn,629,14,6.99e-05,Technical Support
+26265,,end_turn,639,20,7.390000000000001e-05,Sales and Pre-Sales
+26436,,end_turn,628,14,6.980000000000002e-05,Technical Support
+25965,,end_turn,633,14,7.030000000000001e-05,Technical Support
+26670,,end_turn,640,14,7.1e-05,Technical Support
+26829,,end_turn,646,14,7.16e-05,Technical Support
+26387,,end_turn,674,20,7.740000000000001e-05,Sales and Pre-Sales
+27086,,end_turn,722,14,7.92e-05,Technical Support
+26355,,end_turn,726,14,7.960000000000001e-05,Technical Support
+27145,,end_turn,597,13,6.62e-05,IT Support
+26720,,end_turn,629,15,7.04e-05,General Inquiry
+27463,,end_turn,644,20,7.44e-05,Sales and Pre-Sales
+27680,,end_turn,596,16,6.759999999999999e-05,Billing and Payments
+26665,,end_turn,646,20,7.460000000000001e-05,Sales and Pre-Sales
+27046,,end_turn,647,13,7.120000000000001e-05,Product Support
+26911,,end_turn,629,20,7.290000000000001e-05,Sales and Pre-Sales
+27265,,end_turn,662,16,7.42e-05,Billing and Payments
+27283,,end_turn,594,20,6.94e-05,Service Outages and Maintenance
+27972,,end_turn,666,14,7.360000000000001e-05,Technical Support
+27349,,end_turn,646,14,7.16e-05,Technical Support
+27636,,end_turn,608,20,7.080000000000001e-05,Sales and Pre-Sales
+28241,,end_turn,621,18,7.11e-05,Returns and Exchanges
+28526,,end_turn,612,14,6.82e-05,Technical Support
+27757,,end_turn,723,14,7.93e-05,Technical Support
+27733,,end_turn,590,16,6.7e-05,Billing and Payments
+27974,,end_turn,589,15,6.64e-05,General Inquiry
+27928,,end_turn,640,20,7.4e-05,Sales and Pre-Sales
+27778,,end_turn,721,20,8.21e-05,Service Outages and Maintenance
+27951,,end_turn,591,14,6.61e-05,Technical Support
+28153,,end_turn,709,14,7.790000000000001e-05,Technical Support
+28477,,end_turn,731,14,8.010000000000001e-05,Technical Support
+28330,,end_turn,682,20,7.82e-05,Sales and Pre-Sales
