@@ -9,3 +9,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# Données brutes téléchargées (volumineuses, re-téléchargeables)
+data/raw/

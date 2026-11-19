@@ -95,7 +95,7 @@ C'est le schéma « **le LLM prépare les données du modèle** » décrit dans 
 | Comment un LLM produit un texte (mot suivant, hallucination) | TP6 §1 |
 | Appel d'API, clé dans `.env`, SDK `openai` avec `base_url` | TP6 §2 |
 | Tokens, coût, limites de débit (erreur 429) | TP6 §3 |
-| Température : 0 pour extraire ou classer | TP6 §4 |
+| Température : 0 pour extraire ou classer (⚠️ non réglable sur Haiku 5.5, voir étape 3) | TP6 §4 |
 | Ingénierie de prompt : rôle, consignes, few-shot, séparer consignes et données | TP6 §5 |
 | Schéma Pydantic, `Literal`, `Field(description=...)`, `client.chat.completions.parse` | TP6 §6 |
 | « Le **format** est garanti, pas le **contenu** » | TP6 §6.2 |
@@ -117,7 +117,7 @@ C'est le schéma « **le LLM prépare les données du modèle** » décrit dans 
 ### 3.1 Ce qui est vérifié (fiche consultée le 19 novembre 2026)
 
 - **Licence CC BY-NC 4.0** : usage non commercial, citation de l'auteur obligatoire. À écrire dans le README.
-- Environ **61 800 tickets** dans le split `train` (un seul split : c'est à vous de découper train / test).
+- Environ 61 800 tickets au total selon la visionneuse, mais **répartis en 3 fichiers** (voir §3.2). Le fichier retenu en contient 28 587, dont 16 338 en anglais. Il n'y a pas de découpage fourni : c'est à vous de faire train / test.
 - Colonnes : `subject`, `body` (le texte du ticket), `answer` (la réponse du support), `type`, `queue`, `priority`, `language`, `version`, `tag_1` … `tag_8` (étiquettes libres).
 - Langues : **anglais** (`en`) et **allemand** (`de`).
 - `type` : 4 valeurs (Incident, Request, Problem, Change).
@@ -125,21 +125,18 @@ C'est le schéma « **le LLM prépare les données du modèle** » décrit dans 
 - La fiche annonce **3 priorités** (low, medium, high/critical).
 - L'auteur précise qu'il existe **deux versions** du jeu (colonne `version`), à choisir selon le besoin.
 
-### 3.2 Ce qui est à vérifier en ouvrant les données (hypothèses)
+### 3.2 Ce que l'exploration a montré (19 novembre 2026, détails dans [JOURNAL.md](JOURNAL.md))
 
-- ⚠️ **Contradiction à résoudre** : la visionneuse Hugging Face compte **52 valeurs** distinctes de `queue` et **5** de `priority`, alors que la fiche en annonce 10 et 3. Probablement des différences entre versions, ou des valeurs mal écrites. **C'est la première chose à regarder** (`df["queue"].value_counts()`), car cela change votre cible.
-- ⚠️ **Les tickets sont probablement synthétiques** (générés par une IA) : l'auteur fait la promotion de son « générateur synthétique de tickets ». Si c'est le cas, c'est un point critique majeur pour votre exposé (voir §8).
-- La répartition des classes : y a-t-il un service ultra-majoritaire ? (Votre baseline en dépend.)
-- Les doublons : y a-t-il des tickets presque identiques ? Si un doublon est en train et l'autre en test, le score est artificiellement gonflé.
-- Les valeurs manquantes (`subject` peut être vide).
+- **Les 52 services venaient d'un mélange de fichiers** : le fichier principal (version 5) a bien **10 services et 3 priorités** ; les 42 autres services viennent d'un fichier uniquement allemand.
+- **Les tickets sont synthétiques** et parlent surtout de systèmes d'entreprise (données, sécurité, intégrations), pas de particuliers. L'exemple « Charged twice » du §1 n'est donc pas représentatif.
+- **Les étiquettes sont bruitées** : par exemple, une faille de sécurité est envoyée aux RH.
+- ⚠️ **Il y a énormément de paraphrases** : 46 % des tickets ont une quasi-copie, toujours avec le même service. Un découpage aléatoire gonfle les scores (F1 macro de 0,54 pour TF-IDF au lieu d'environ **0,30** avec un découpage honnête). C'est pour ça que l'échantillon ne garde **qu'un ticket par famille de paraphrases**.
 
-### 3.3 Recommandations sur les données
+### 3.3 Choix retenus
 
-- **Ne gardez que l'anglais** au début (moins de complications). L'allemand peut devenir une expérience bonus.
-- **Travaillez sur un échantillon** (consignes, annexe) : **1 500 à 3 000 tickets** suffisent. Chaque ticket coûte un appel au LLM, et vous en ferez plusieurs (extraction + LLM seul + variantes de prompt).
-- **Choisissez une seule cible principale.** Je recommande **`queue`** (le service destinataire) : c'est le vrai problème métier (« router » un ticket), et il y a assez de classes pour que la comparaison soit intéressante. La `priority` peut être une seconde cible si vous avez le temps. **Argument contre :** la priorité est plus simple (3 classes) et l'« urgence exprimée » extraite par le LLM s'y relie directement, donc le lien LLM → classifieur y est plus évident à montrer. Décidez après avoir regardé les données.
-
----
+- Fichier version 5, **anglais uniquement**, cible = **service** (`queue`).
+- Échantillon de **2 000 tickets** (un par famille de paraphrases), stratifié, découpé **1 200 / 400 / 400** : `data/echantillon.csv`, produit par `scripts/preparer_echantillon.py`.
+- Points faibles connus : General Inquiry (6 tickets en test) et Human Resources (8) auront des scores très imprécis.
 
 ## 4. L'architecture de l'application
 
@@ -185,7 +182,7 @@ L'esthétique n'est pas notée : ne passez pas de temps sur le design.
 ia-ticket-support/
 ├── README.md                 ← livrable noté (installation, données, licence, résultats, limites)
 ├── requirements.txt
-├── .env.example              ← LLM_BASE_URL=..., LLM_API_KEY=xxx, LLM_MODEL=... (sans vraie clé)
+├── .env.example              ← ANTHROPIC_API_KEY=xxx, LLM_MODEL=claude-haiku-5-5 (sans vraie clé)
 ├── .gitignore                ← contient .env  (IMPÉRATIF)
 ├── roadmap.md                ← cette roadmap
 ├── projet-cours-utile/       ← les consignes
@@ -267,7 +264,12 @@ Le calendrier suppose que vous êtes dans le **groupe B** (tirage le 19 novembre
 
 - [ ] Relire **TP2_Cours.md**, **TP6_Cours.md**, et les §6-8 de **TP3_Cours.md**. Refaire mentalement la partie « LLM classifieur vs TF-IDF » de la correction du TP6 : votre projet en est la suite directe.
 - [ ] Créer le dépôt GitHub (`ia-ticket-support`), le `.gitignore` **avec `.env` dedans dès le premier commit**, et un `.env.example`.
-- [ ] Choisir le fournisseur LLM (voir `Fournisseurs_LLM.md` du cours). Recommandation : **Mistral** (testé dans le cours, gère `parse`). Prévoir **Groq** ou **Ollama** en secours : le jour de la soutenance, une limite de débit ne doit pas tuer votre démo.
+- [ ] **LLM retenu : Claude Haiku 5.5** (`claude-haiku-5-5`), par l'API Anthropic, avec votre clé dans `.env` (`ANTHROPIC_API_KEY`).
+  - **Coût mesuré** : ~0,000185 $ par extraction (~1 460 tokens envoyés, schéma compris, et ~77 produits), soit **≈ 0,65 $** pour les ~3 500 appels du projet. Les tokens de réflexion sont facturés comme des tokens produits : `effort` est réglé à `low`.
+  - **Temps mesuré** : 200 tickets en 42 s avec 5 appels en parallèle, soit environ 7 min pour 2 000 tickets.
+  - **Différence avec le cours** : le SDK n'est plus `openai` mais `anthropic`, et la fonction est `client.messages.parse` (au lieu de `client.chat.completions.parse`). Le principe (schéma Pydantic, format garanti mais pas le contenu) reste identique.
+  - **Un seul modèle pour toutes les expériences** ; notez son nom exact et la date dans le README (TP6 §4.2).
+  - **Plan B pour la soutenance** : Ollama avec `ministral-3:3b` (vos 16 Go de RAM suffisent), ou des exemples déjà en cache. Attention : Ollama passe par le SDK `openai`, il faut donc une petite couche dans `src/llm.py` qui choisit le fournisseur.
 - [ ] Environnement Python : celui du cours + `streamlit`, `datasets` (ou téléchargement direct du CSV).
 
 ### Étape 1 — Explorer les données (S1)
@@ -326,8 +328,9 @@ class FicheTicket(BaseModel):
 
 Notebook `02_extraction_llm.ipynb`, fonctions dans `src/llm.py`.
 
-- [ ] Écrire `extraire(ticket) -> FicheTicket` avec `client.chat.completions.parse`, `temperature=0`, un message `system` qui donne le rôle et les consignes, et le ticket **délimité** entre balises (`<ticket>…</ticket>`, TP6 §5.2).
-- [ ] Gérer les erreurs : 429 (attendre, réessayer), réponse invalide (la noter, ne pas planter). Reprendre la fonction `appeler` des TP.
+- [ ] Écrire `extraire(ticket) -> FicheTicket` avec `client.messages.parse` (SDK `anthropic`), un prompt `system` qui donne le rôle et les consignes, et le ticket **délimité** entre balises (`<ticket>…</ticket>`, TP6 §5.2).
+- [ ] ⚠️ **Pas de `temperature=0` avec Haiku 5.5** : ce modèle refuse le paramètre `temperature` (erreur 400). Le levier de stabilité devient l'`effort` (`low`) et la sortie structurée. C'est un écart avec le TP6 à savoir expliquer à l'oral (voir la question 10 du §10).
+- [ ] Gérer les erreurs : 429 et erreurs réseau (le SDK `anthropic` réessaie déjà 2 fois par défaut), réponse invalide ou refus du modèle (la noter, ne pas planter).
 - [ ] Tester sur **20 tickets**, lire les sorties une par une, ajuster le schéma et le prompt.
 - [ ] Puis lancer sur tout l'échantillon, **en sauvegardant au fur et à mesure** (si ça plante au ticket 1 400, vous ne voulez pas tout relancer). Noter le nom exact du modèle et la date (TP6 §4.2).
 - [ ] Écrire `classer_direct(ticket) -> service` (approche B) avec un schéma `Literal[...les services...]`, et la lancer sur **valid et test**.
@@ -360,7 +363,7 @@ Voir le §7 ci-dessous. C'est la partie qui rapporte le plus de points et que le
 - [ ] README : installation et lancement (testé sur une machine vierge, ou au moins dans un dossier cloné à neuf), données + source + **licence CC BY-NC 4.0**, rôle de chaque notion, tableaux de résultats, **limites**.
 - [ ] Vérifier qu'aucune clé n'est dans l'historique git (`git log -p | grep -i key`).
 - [ ] Préparer et **répéter** l'exposé avec un chronomètre (§9).
-- [ ] Préparer un plan B si l'API ne répond pas le jour J : fournisseur de secours dans le `.env`, ou des exemples dont la réponse est déjà en cache.
+- [ ] Préparer un plan B si l'API ne répond pas le jour J : Ollama en local, ou des exemples dont la réponse est déjà en cache.
 
 ---
 
@@ -399,7 +402,7 @@ Le classifieur ne peut pas être meilleur que les fiches qu'on lui donne. Il fau
 - **Quels champs comptent ?** Importance des variables / SHAP du classifieur (TP3 §8), ou retirer un champ à la fois et voir la chute de F1. Très bon support pédagogique.
 - **Combien d'exemples étiquetés faut-il ?** Entraîner A et C sur 50, 200, 500, 1 200 tickets et tracer la F1. Hypothèse : C a besoin de beaucoup plus de données que A, et B n'en a besoin d'aucune. C'est souvent l'expérience qui fait le mieux comprendre le compromis LLM / modèle classique.
 - **A + C combinés** : fiche LLM + TF-IDF comme variables du même classifieur.
-- **Stabilité** : relancer l'extraction de 50 tickets deux fois à température 0 : combien de fiches changent ?
+- **Stabilité** : relancer l'extraction de 50 tickets deux fois avec le même réglage : combien de fiches changent ? (Particulièrement intéressant avec Haiku 5.5, dont on ne peut pas fixer la température.)
 - **Allemand** : C (TF-IDF) s'effondre-t-il sur des tickets allemands si on l'a entraîné en anglais, alors que le LLM s'en sort ?
 
 ---
@@ -422,7 +425,7 @@ Le classifieur ne peut pas être meilleur que les fiches qu'on lui donne. Il fau
 ### 8.2 Pièges techniques
 
 - **Clé d'API dans le dépôt** : éliminatoire selon les consignes. `.env` dans `.gitignore` dès le premier commit. Une clé commitée puis supprimée reste dans l'historique git : il faut alors la **révoquer** chez le fournisseur.
-- **Limites de débit** : 2 000 appels à quelques requêtes par minute, cela peut prendre des heures. Lancez l'extraction tôt, avec sauvegarde au fil de l'eau.
+- **Temps et limites de débit** : avec Haiku, compter 1 à 2 h pour l'ensemble des appels envoyés un par un ; les limites de débit dépendent du niveau de votre compte Anthropic (voir la console). Lancez l'extraction tôt, avec sauvegarde au fil de l'eau.
 - **Prompt différent entre le notebook et l'appli** : mettez-le dans `src/llm.py`, importé des deux côtés.
 - **Une catégorie jamais vue** à la prédiction : `OneHotEncoder(handle_unknown="ignore")`.
 
@@ -484,7 +487,7 @@ Préparez une réponse de 30 secondes à chacune, **chacun de votre côté**.
 7. Pourquoi ce schéma ? Pourquoi ces champs-là ? Pourquoi `Literal` ?
 8. Le JSON est toujours valide : est-ce que ça veut dire qu'il est juste ?
 9. Comment avez-vous évalué l'extraction ? Sur combien de tickets ? Qui a annoté ?
-10. Pourquoi la température 0 ? Les résultats sont-ils reproductibles ?
+10. Le TP6 recommande la température 0 pour extraire : pourquoi ne l'avez-vous pas fixée avec Haiku 5.5 ? Les résultats sont-ils reproductibles ? Comment l'avez-vous vérifié ?
 11. Que se passe-t-il si le ticket ne parle d'aucun produit ?
 
 **Sur la comparaison et le regard critique**
