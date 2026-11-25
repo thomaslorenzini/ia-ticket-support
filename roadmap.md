@@ -131,7 +131,7 @@ C'est le schéma « **le LLM prépare les données du modèle** » décrit dans 
 - **Les 52 services venaient d'un mélange de fichiers** : le fichier principal (version 5) a bien **10 services et 3 priorités** ; les 42 autres services viennent d'un fichier uniquement allemand.
 - **Les tickets sont synthétiques** et parlent surtout de systèmes d'entreprise (données, sécurité, intégrations), pas de particuliers. L'exemple « Charged twice » du §1 n'est donc pas représentatif.
 - **Les étiquettes sont bruitées** : par exemple, une faille de sécurité est envoyée aux RH.
-- ⚠️ **Il y a énormément de paraphrases** : 46 % des tickets ont une quasi-copie, toujours avec le même service. Un découpage aléatoire gonfle les scores (F1 macro de 0,54 pour TF-IDF au lieu d'environ **0,30** avec un découpage honnête). C'est pour ça que l'échantillon ne garde **qu'un ticket par famille de paraphrases**.
+- ⚠️ **Il y a énormément de paraphrases** : 46 % des tickets ont une quasi-copie, toujours avec le même service. Un découpage aléatoire gonfle les scores (F1 macro d'environ 0,58 pour TF-IDF au lieu de **0,30 à 0,36** avec un découpage honnête ; chiffres du notebook `01_exploration`, le 0,54 initial n'étant pas reproductible au centième). C'est pour ça que l'échantillon ne garde **qu'un ticket par famille de paraphrases**.
 
 ### 3.3 Choix retenus
 
@@ -187,20 +187,24 @@ ia-ticket-support/
 ├── .gitignore                ← contient .env  (IMPÉRATIF)
 ├── roadmap.md                ← cette roadmap
 ├── projet-cours-utile/       ← les consignes
+├── JOURNAL.md                ← décisions et résultats mesurés, datés
 ├── data/
-│   ├── tickets_sample.csv    ← l'échantillon de travail
-│   ├── fiches.csv            ← les extractions LLM (cache)
-│   └── annotations.csv       ← vos ~60 tickets annotés à la main
+│   ├── echantillon.csv       ← l'échantillon de travail (train / valid / test)
+│   ├── fiches_v1_*.csv       ← les extractions LLM (cache)
+│   ├── service_llm_*.csv     ← les réponses de l'approche B (cache)
+│   └── annotations.csv       ← vos ~60 tickets annotés à la main (à venir)
+├── scripts/                  ← échantillon, extractions LLM, entraînement des classifieurs
 ├── notebooks/
-│   ├── 01_exploration.ipynb
-│   ├── 02_extraction_llm.ipynb
-│   ├── 03_classifieur.ipynb
-│   └── 04_comparaison.ipynb
+│   ├── 01_exploration.ipynb  ← données, fuite par paraphrases, diagnostic des fiches
+│   └── 02_resultats.ipynb    ← figures de l'évaluation finale (à venir)
+├── resultats/                ← scores et arbre lisible
 ├── src/ia_ticket_support/    ← le package Python (installable : pip install -e .)
 │   ├── llm.py                ← client, schéma Pydantic, fonction extraire(), classer_direct()
 │   └── features.py           ← fiche → DataFrame pour le modèle
 ├── models/
-│   └── classifieur.joblib
+│   ├── classifieur.joblib    ← approche A
+│   ├── arbre.joblib          ← approche A, version lisible
+│   └── tfidf.joblib          ← approche C
 └── app.py                    ← l'application Streamlit
 ```
 
@@ -263,15 +267,15 @@ Le calendrier suppose que vous êtes dans le **groupe B** (tirage le 19 novembre
 
 ### Étape 0 — Mise en place (jour 1)
 
-- [ ] Relire **TP2_Cours.md**, **TP6_Cours.md**, et les §6-8 de **TP3_Cours.md**. Refaire mentalement la partie « LLM classifieur vs TF-IDF » de la correction du TP6 : votre projet en est la suite directe.
-- [ ] Créer le dépôt GitHub (`ia-ticket-support`), le `.gitignore` **avec `.env` dedans dès le premier commit**, et un `.env.example`.
-- [ ] **LLM retenu : Claude Haiku 5.5** (`claude-haiku-5-5`), par l'API Anthropic, avec votre clé dans `.env` (`ANTHROPIC_API_KEY`).
+- [ ] *(à faire par chacun : non vérifiable dans le dépôt)* Relire **TP2_Cours.md**, **TP6_Cours.md**, et les §6-8 de **TP3_Cours.md**. Refaire mentalement la partie « LLM classifieur vs TF-IDF » de la correction du TP6 : votre projet en est la suite directe.
+- [x] Créer le dépôt GitHub (`ia-ticket-support`), le `.gitignore` **avec `.env` dedans dès le premier commit**, et un `.env.example`. *(19 nov.)*
+- [x] *(19 nov.)* **LLM retenu : Claude Haiku 5.5** (`claude-haiku-5-5`), par l'API Anthropic, avec votre clé dans `.env` (`ANTHROPIC_API_KEY`).
   - **Coût mesuré** : ~0,000185 $ par extraction (~1 460 tokens envoyés, schéma compris, et ~77 produits), soit **≈ 0,65 $** pour les ~3 500 appels du projet. Les tokens de réflexion sont facturés comme des tokens produits : `effort` est réglé à `low`.
   - **Temps mesuré** : 200 tickets en 42 s avec 5 appels en parallèle, soit environ 7 min pour 2 000 tickets.
   - **Différence avec le cours** : le SDK n'est plus `openai` mais `anthropic`, et la fonction est `client.messages.parse` (au lieu de `client.chat.completions.parse`). Le principe (schéma Pydantic, format garanti mais pas le contenu) reste identique.
   - **Un seul modèle pour toutes les expériences** ; notez son nom exact et la date dans le README (TP6 §4.2).
   - **Plan B pour la soutenance** : Ollama avec `ministral-3:3b` (vos 16 Go de RAM suffisent), ou des exemples déjà en cache. Attention : Ollama passe par le SDK `openai`, il faut donc une petite couche dans `src/ia_ticket_support/llm.py` qui choisit le fournisseur.
-- [ ] Environnement Python : celui du cours + `streamlit`, `datasets` (ou téléchargement direct du CSV).
+- [x] Environnement Python : celui du cours + `streamlit`, `datasets` (ou téléchargement direct du CSV). *(19 nov. ; dépendances dans `pyproject.toml` le 25 nov.)*
 
 ### Étape 1 — Explorer les données (S1)
 
@@ -279,12 +283,12 @@ Le calendrier suppose que vous êtes dans le **groupe B** (tirage le 19 novembre
 
 Notebook `01_exploration.ipynb`. Répondez par écrit à ces questions :
 
-- [ ] Combien de tickets, combien par langue, par version ?
-- [ ] `value_counts()` de `queue`, `priority`, `type` : **10 ou 52 services ?** Lesquels sont rares ?
-- [ ] Longueur des tickets (en caractères, donc en tokens ≈ caractères / 4) → estimez le coût de 2 000 extractions.
-- [ ] Lisez **30 tickets à la main**, avec leur service. Est-ce que vous, humain, sauriez deviner le service ? Si non, aucun modèle ne le saura : c'est une information capitale.
-- [ ] Les tickets ont-ils l'air écrits par une IA ? Y a-t-il des doublons ?
-- [ ] Décider : cible (`queue` ou `priority`), langue, taille de l'échantillon. Construire l'échantillon **stratifié** sur la cible et le sauvegarder.
+- [x] Combien de tickets, combien par langue, par version ? *(19 nov.)*
+- [x] `value_counts()` de `queue`, `priority`, `type` : **10 ou 52 services ?** Lesquels sont rares ? *(19 nov. : 10 services)*
+- [x] Longueur des tickets (en caractères, donc en tokens ≈ caractères / 4) → estimez le coût de 2 000 extractions. *(19 nov.)*
+- [x] *(19 nov. ; le nombre exact de tickets lus n'a pas été noté)* Lisez **30 tickets à la main**, avec leur service. Est-ce que vous, humain, sauriez deviner le service ? Si non, aucun modèle ne le saura : c'est une information capitale.
+- [x] Les tickets ont-ils l'air écrits par une IA ? Y a-t-il des doublons ? *(19 nov. : synthétiques, 0 doublon exact mais 46 % de paraphrases)*
+- [x] Décider : cible (`queue` ou `priority`), langue, taille de l'échantillon. Construire l'échantillon **stratifié** sur la cible et le sauvegarder. *(19 nov. : `scripts/preparer_echantillon.py`)*
 
 **Découpage à faire tout de suite** (et à ne plus jamais toucher) :
 
@@ -298,6 +302,8 @@ Notebook `01_exploration.ipynb`. Répondez par écrit à ces questions :
 Règle d'or (TP3 §6.1) : **le prompt se met au point sur `valid`, jamais sur `test`.** Améliorer son prompt en regardant les erreurs du test, c'est tricher, même sans le vouloir.
 
 ### Étape 2 — Concevoir le schéma de sortie (S1)
+
+> ✅ *19 nov. :* schéma v0 diagnostiqué sur 200 tickets, puis **schéma v1 figé** (`FicheTicket` dans `src/ia_ticket_support/llm.py`, détails et justifications dans le JOURNAL).
 
 C'est **le choix le plus important de la partie générative**. On vous demandera « pourquoi ce schéma ? ».
 
@@ -329,14 +335,14 @@ class FicheTicket(BaseModel):
 
 ### Étape 3 — L'extraction par le LLM (S1-S2)
 
-Notebook `02_extraction_llm.ipynb`, fonctions dans `src/ia_ticket_support/llm.py`.
+Script `scripts/extraire_fiches.py` (au lieu d'un notebook), fonctions dans `src/ia_ticket_support/llm.py`.
 
-- [ ] Écrire `extraire(ticket) -> FicheTicket` avec `client.messages.parse` (SDK `anthropic`), un prompt `system` qui donne le rôle et les consignes, et le ticket **délimité** entre balises (`<ticket>…</ticket>`, TP6 §5.2).
-- [ ] ⚠️ **Pas de `temperature=0` avec Haiku 5.5** : ce modèle refuse le paramètre `temperature` (erreur 400). Le levier de stabilité devient l'`effort` (`low`) et la sortie structurée. C'est un écart avec le TP6 à savoir expliquer à l'oral (voir la question 10 du §10).
-- [ ] Gérer les erreurs : 429 et erreurs réseau (le SDK `anthropic` réessaie déjà 2 fois par défaut), réponse invalide ou refus du modèle (la noter, ne pas planter).
-- [ ] Tester sur **20 tickets**, lire les sorties une par une, ajuster le schéma et le prompt.
-- [ ] Puis lancer sur tout l'échantillon, **en sauvegardant au fur et à mesure** (si ça plante au ticket 1 400, vous ne voulez pas tout relancer). Noter le nom exact du modèle et la date (TP6 §4.2).
-- [ ] Écrire `classer_direct(ticket) -> service` (approche B) avec un schéma `Literal[...les services...]`, et la lancer sur **valid et test**.
+- [x] *(19 nov.)* Écrire `extraire(ticket) -> FicheTicket` avec `client.messages.parse` (SDK `anthropic`), un prompt `system` qui donne le rôle et les consignes, et le ticket **délimité** entre balises (`<ticket>…</ticket>`, TP6 §5.2).
+- [x] *(19 nov.)* ⚠️ **Pas de `temperature=0` avec Haiku 5.5** : ce modèle refuse le paramètre `temperature` (erreur 400). Le levier de stabilité devient l'`effort` (`low`) et la sortie structurée. C'est un écart avec le TP6 à savoir expliquer à l'oral (voir la question 10 du §10).
+- [x] *(19 nov. : erreur notée dans le résultat, 5 réessais)* Gérer les erreurs : 429 et erreurs réseau (le SDK `anthropic` réessaie déjà 2 fois par défaut), réponse invalide ou refus du modèle (la noter, ne pas planter).
+- [x] Tester sur **20 tickets**, lire les sorties une par une, ajuster le schéma et le prompt. *(19 nov. : 200 tickets en v0, 50 en v1)*
+- [x] *(19 nov. : 2 000 fiches, 0 erreur, 0,57 $ en tout)* Puis lancer sur tout l'échantillon, **en sauvegardant au fur et à mesure** (si ça plante au ticket 1 400, vous ne voulez pas tout relancer). Noter le nom exact du modèle et la date (TP6 §4.2).
+- [x] Écrire `classer_direct(ticket) -> service` (approche B) avec un schéma `Literal[...les services...]`, et la lancer sur **valid et test**. *(19 nov. : tâche `service` de `appeler()`, résultats dans `data/service_llm_*.csv`)*
 
 ### Étape 4 — Le classifieur (S2)
 
@@ -366,9 +372,9 @@ Voir le §7 ci-dessous. C'est la partie qui rapporte le plus de points et que le
 ### Étape 7 — README, nettoyage, exposé (S4)
 
 - [ ] README : installation et lancement (testé sur une machine vierge, ou au moins dans un dossier cloné à neuf), données + source + **licence CC BY-NC 4.0**, rôle de chaque notion, tableaux de résultats, **limites**.
-- [ ] Vérifier qu'aucune clé n'est dans l'historique git (`git log -p | grep -i key`).
+- [ ] Vérifier qu'aucune clé n'est dans l'historique git (`git log -p | grep -i key`). *(vérifié le 25 nov. : aucune clé, `.env` jamais commité ; à refaire juste avant la remise)*
 - [ ] Préparer et **répéter** l'exposé avec un chronomètre (§9).
-- [ ] Préparer un plan B si l'API ne répond pas le jour J : Ollama en local, ou des exemples dont la réponse est déjà en cache.
+- [ ] Préparer un plan B si l'API ne répond pas le jour J : Ollama en local, ou des exemples dont la réponse est déjà en cache. *(en partie : l'onglet démo de l'app fonctionne sans clé depuis le 25 nov.)*
 
 ---
 
@@ -407,7 +413,7 @@ Le classifieur ne peut pas être meilleur que les fiches qu'on lui donne. Il fau
 - **Quels champs comptent ?** Importance des variables / SHAP du classifieur (TP3 §8), ou retirer un champ à la fois et voir la chute de F1. Très bon support pédagogique.
 - **Combien d'exemples étiquetés faut-il ?** Entraîner A et C sur 50, 200, 500, 1 200 tickets et tracer la F1. Hypothèse : C a besoin de beaucoup plus de données que A, et B n'en a besoin d'aucune. C'est souvent l'expérience qui fait le mieux comprendre le compromis LLM / modèle classique.
 - **A + C combinés** : fiche LLM + TF-IDF comme variables du même classifieur.
-- **Stabilité** : relancer l'extraction de 50 tickets deux fois avec le même réglage : combien de fiches changent ? (Particulièrement intéressant avec Haiku 5.5, dont on ne peut pas fixer la température.)
+- ✅ **Stabilité** *(19 nov. : 82 % de fiches identiques)* : relancer l'extraction de 50 tickets deux fois avec le même réglage : combien de fiches changent ? (Particulièrement intéressant avec Haiku 5.5, dont on ne peut pas fixer la température.)
 - **Allemand** : C (TF-IDF) s'effondre-t-il sur des tickets allemands si on l'a entraîné en anglais, alors que le LLM s'en sort ?
 
 ---
@@ -508,20 +514,20 @@ Préparez une réponse de 30 secondes à chacune, **chacun de votre côté**.
 ## 11. Check-list finale
 
 **Application**
-- [ ] Elle se lance avec une seule commande documentée (`streamlit run app.py`).
-- [ ] On voit la fiche JSON produite par le LLM (notion générative visible).
-- [ ] On voit la prédiction du classifieur et ses probabilités (notion prédictive visible).
-- [ ] On voit la comparaison avec le LLM seul.
-- [ ] Le modèle est chargé, pas réentraîné.
-- [ ] Un fournisseur LLM de secours est prêt.
+- [x] Elle se lance avec une seule commande documentée (`streamlit run app.py`).
+- [x] On voit la fiche JSON produite par le LLM (notion générative visible).
+- [x] On voit la prédiction du classifieur et ses probabilités (notion prédictive visible).
+- [x] On voit la comparaison avec le LLM seul.
+- [x] Le modèle est chargé, pas réentraîné.
+- [ ] Un fournisseur LLM de secours est prêt. *(pour l'instant : mode démo sans clé seulement)*
 
 **Expériences**
 - [ ] Une expérience mesurée sur la classification, sur un test jamais vu.
 - [ ] Une expérience mesurée sur l'extraction, sur des cas annotés à la main.
-- [ ] Baseline présente ; métriques adaptées au déséquilibre.
+- [x] Baseline présente ; métriques adaptées au déséquilibre.
 
 **Dépôt**
-- [ ] Aucune clé d'API dans le code ni dans l'historique ; `.env.example` fourni.
+- [x] Aucune clé d'API dans le code ni dans l'historique ; `.env.example` fourni. *(vérifié le 25 nov., à refaire avant la remise)*
 - [ ] README : installation, lancement, données + source + licence (CC BY-NC 4.0), rôle des deux notions, résultats, limites.
 - [ ] Remis avant le **dimanche 13 décembre, 23 h 59**.
 
