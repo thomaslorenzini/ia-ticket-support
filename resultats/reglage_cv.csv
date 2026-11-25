@@ -1,0 +1,5 @@
+approche,modele,meilleurs_parametres,f1_macro_cv,ecart_type_cv,combinaisons
+A,fiche + régression logistique,"{'C': 10, 'class_weight': None}",0.2155262009074926,0.01998409180308913,10
+A,fiche + arbre,"{'class_weight': None, 'max_depth': 12, 'min_samples_leaf': 5}",0.21501278810340393,0.01148591719598489,42
+A,fiche + XGBoost,"{'learning_rate': 0.1, 'max_depth': 4, 'n_estimators': 300}",0.2202290869558686,0.02803060613341988,12
+C,TF-IDF + régression logistique,"{'C': 10, 'class_weight': 'balanced'}",0.2695236041437993,0.021695033998356997,8

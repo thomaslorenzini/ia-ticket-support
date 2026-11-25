@@ -352,8 +352,8 @@ Script `scripts/entrainer_classifieur.py` (au lieu d'un notebook : relançable d
 - [x] Baseline `DummyClassifier` → score de référence. *(25 nov.)*
 - [x] `Pipeline(ColumnTransformer(OneHotEncoder), LogisticRegression)` → premier vrai modèle. *(25 nov.)*
 - [x] Un arbre de décision (lisible : vous pourrez le montrer en cours) *(25 nov., profondeur 4, `resultats/arbre_A.txt`)*
-- [ ] puis XGBoost ou une forêt aléatoire.
-- [ ] Réglage des hyperparamètres par **validation croisée** sur train (ou sur valid pour XGBoost avec arrêt anticipé).
+- [x] puis XGBoost ou une forêt aléatoire. *(25 nov. : XGBoost, à égalité avec la régression logistique)*
+- [x] Réglage des hyperparamètres par **validation croisée** sur train (ou sur valid pour XGBoost avec arrêt anticipé). *(25 nov. : `GridSearchCV` à 5 plis, F1 macro)*
 - [x] `joblib.dump` du meilleur pipeline dans `models/`. *(25 nov.)*
 - [x] Approche C (TF-IDF + LR) entraînée dans le même script. *(25 nov.)*
 

@@ -315,11 +315,62 @@ Script : `scripts/preparer_annotation.py` · mode d'emploi : `data/annotations/R
 
 ---
 
+## 2026-11-25 — Réglage par validation croisée, XGBoost et importance des champs (sur TRAIN et VALID)
+
+Script : `scripts/entrainer_classifieur.py` (réécrit) ; modèles dans `src/ia_ticket_support/modeles.py`. **Test n'est toujours pas utilisé.**
+
+### Démarche (cours TP2 §6, TP3 §6 et §8)
+
+- **Hyperparamètres choisis par validation croisée à 5 plis sur train** (`GridSearchCV`, critère : F1 macro). L'échantillon ne garde qu'un ticket par famille de paraphrases, donc les plis ne partagent pas de quasi-copies.
+- **Grilles :**
+  - régression logistique (A et C) : `C` de 0,01 à 100 et `class_weight` ;
+  - arbre : profondeur de 2 à illimitée, `min_samples_leaf` et `class_weight` ;
+  - XGBoost : nombre d'arbres, profondeur et taux d'apprentissage.
+  - Un premier passage donnait `C=10` au bord de la grille : grilles élargies, l'optimum est maintenant à l'intérieur.
+- **Choix du modèle final de A sur valid**, avec la règle d'égalité (écart de F1 macro < 0,02) : à égalité, on préfère le plus simple et le plus lisible, d'abord la régression logistique, puis l'arbre, puis XGBoost.
+- Ce réglage remplace la règle du 25 novembre (choix de `class_weight` sur valid) ; `resultats/valid_etape1.csv` est conservé pour l'historique.
+
+### Résultats
+
+| Approche | Modèle | Meilleurs paramètres (CV) | F1 macro CV (train) | Exactitude valid | F1 macro valid |
+|---|---|---|---|---|---|
+| 0 | baseline | | | 0,292 | 0,045 |
+| **A** | **fiche + régression logistique** | `C=10`, pas de repondération | 0,216 ± 0,020 | **0,378** | **0,210** |
+| A | fiche + arbre | profondeur 12, `min_samples_leaf=5` | 0,215 ± 0,011 | 0,332 | 0,223 |
+| A | fiche + XGBoost | 300 arbres, profondeur 4, taux 0,1 | 0,220 ± 0,028 | 0,342 | 0,219 |
+| **C** | **TF-IDF + régression logistique** | `C=10`, `class_weight=balanced` | 0,270 ± 0,022 | 0,325 | **0,255** |
+| B | LLM seul | | | 0,292 | 0,199 |
+
+En gras : les modèles enregistrés (`models/classifieur.joblib` pour A, `models/tfidf.joblib` pour C ; l'arbre réglé est dans `models/arbre.joblib`).
+
+- **Fait :** les trois modèles de A sont **à égalité** (0,21 à 0,22 de F1 macro, en CV comme sur valid, avec des écarts-types d'environ 0,02). **XGBoost n'apporte rien de significatif.** On garde donc la régression logistique : la plus simple, et la meilleure exactitude.
+  - → **La limite vient de la fiche, pas du modèle.** Un modèle plus puissant ne tire pas plus d'information de 7 champs catégoriels : c'est un argument clé pour l'exposé.
+- **Fait :** le réglage ne change presque rien. A passe de 0,195 à 0,210 sur valid, et C de 0,262 à 0,255 (dans le bruit). La CV a préféré `C=10` pour C, ce qui fait un peu moins bien sur valid : c'est normal, la CV porte sur 1 200 tickets et valid sur 400.
+- **Fait :** l'écart entre A et C se maintient : environ 0,05 en CV comme sur valid.
+- **L'arbre réglé est profond (12 niveaux) : il n'est plus lisible en entier.** `resultats/arbre_A.txt` n'en affiche que les 4 premiers niveaux. Pour l'exposé, un arbre de profondeur 3 ou 4 resterait plus parlant ; il perd peu (voir la grille en CV).
+
+### Importance des champs de A (permutation sur valid, 30 répétitions) — `resultats/importance_A.csv`
+
+| Champ | Baisse de F1 macro quand on mélange le champ |
+|---|---|
+| `type_probleme` | **0,086** ± 0,012 |
+| `nature` | 0,022 ± 0,009 |
+| `urgence_exprimee` | 0,017 ± 0,011 |
+| `mentionne_argent` | 0,011 ± 0,007 |
+| `produit` | 0,002 ± 0,008 |
+| `impact_large` | −0,006 ± 0,013 |
+| `ton` | −0,006 ± 0,006 |
+
+- **Fait :** `type_probleme` porte l'essentiel du modèle. **`ton` et `impact_large` ne servent à rien** : les mélanger ne fait pas baisser le score. Ça confirme l'information mutuelle du notebook 01.
+- **Attention à la lecture de `produit` :** son information mutuelle avec le service était de 0,12, mais son importance est presque nulle. **Hypothèse :** `produit` est redondant avec `type_probleme`. Quand on mélange un champ, le modèle compense avec l'autre : l'importance par permutation **sous-estime les champs corrélés**.
+
+---
+
 ## Passage de relais : ce qui reste à faire, sans clé d'API
 
 Tout ce qui suit se fait à partir des fichiers `data/*.csv` :
 
-1. **Approche A : classifieur sur les fiches** — *première version faite le 25 novembre (régression logistique et arbre, voir plus haut) ; reste XGBoost, le réglage en validation croisée, l'importance des variables*
+1. **Approche A : classifieur sur les fiches** — *fait le 25 novembre : régression logistique, arbre et XGBoost réglés en validation croisée, importance des champs par permutation (voir plus haut) ; SHAP non fait*
    - entraîner sur `fiches_v1_train.csv` avec les colonnes de `FicheTicket` et la cible `queue` d'`echantillon.csv`, jointure sur `id_source` ;
    - comparer régression logistique, arbre et XGBoost, et régler les hyperparamètres sur valid ou en validation croisée ;
    - regarder l'importance des variables et SHAP.

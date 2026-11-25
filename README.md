@@ -31,13 +31,14 @@ streamlit run app.py
 - Les classifieurs sont entraînés hors de l'application, puis chargés depuis `models/` :
 
 ```bash
-python scripts/entrainer_classifieur.py   # réentraîne et réécrit models/ et resultats/
+python scripts/entrainer_classifieur.py   # règle (validation croisée), compare sur valid, réécrit models/ et resultats/
 ```
 
 ## Structure du code
 
 - `src/ia_ticket_support/llm.py` : schémas, prompts et appels au LLM (importé par les scripts et l'application).
 - `src/ia_ticket_support/features.py` : préparation des données des classifieurs (fiche → X, texte brut).
+- `src/ia_ticket_support/modeles.py` : définition des classifieurs (approches A et C).
 - `scripts/` : préparation de l'échantillon, extractions LLM, entraînement des classifieurs, préparation de l'annotation, test de la clé.
 - `models/` : classifieurs entraînés ; `resultats/` : scores et arbre lisible.
 - `notebooks/01_exploration.ipynb` : exploration des données, fuite par paraphrases, diagnostic des fiches (sans appel au LLM).
@@ -67,9 +68,11 @@ Approches comparées : **A** (LLM → fiche → classifieur, notre application),
 | Approche | Exactitude | F1 macro |
 |---|---|---|
 | Baseline (classe majoritaire) | 0,29 | 0,05 |
-| A · fiche du LLM → régression logistique | 0,37 | 0,20 |
+| A · fiche du LLM → régression logistique | 0,38 | 0,21 |
 | B · LLM seul | 0,29 | 0,20 |
-| C · TF-IDF → régression logistique | 0,34 | 0,26 |
+| C · TF-IDF → régression logistique | 0,33 | 0,26 |
+
+Hyperparamètres choisis par validation croisée à 5 plis sur train. Pour A, la régression logistique, un arbre et XGBoost sont à égalité (0,21 à 0,22) : la limite vient de la fiche, pas du modèle. Le champ `type_probleme` porte l'essentiel du modèle A ; `ton` et `impact_large` n'apportent rien (importance par permutation).
 
 LLM utilisé : `claude-haiku-5-5` (Anthropic), extractions du 19 novembre 2026.
 
