@@ -39,7 +39,7 @@ python scripts/entrainer_classifieur.py   # règle (validation croisée), compar
 - `src/ia_ticket_support/llm.py` : schémas, prompts et appels au LLM (importé par les scripts et l'application).
 - `src/ia_ticket_support/features.py` : préparation des données des classifieurs (fiche → X, texte brut).
 - `src/ia_ticket_support/modeles.py` : définition des classifieurs (approches A et C).
-- `scripts/` : préparation de l'échantillon, extractions LLM, entraînement des classifieurs, préparation de l'annotation, test de la clé.
+- `scripts/` : préparation de l'échantillon, extractions LLM, entraînement des classifieurs, évaluation finale sur test, préparation de l'annotation, test de la clé.
 - `models/` : classifieurs entraînés ; `resultats/` : scores et arbre lisible.
 - `notebooks/01_exploration.ipynb` : exploration des données, fuite par paraphrases, diagnostic des fiches (sans appel au LLM).
 - `data/annotations/` : fichiers d'annotation à la main des fiches, avec leur [mode d'emploi](data/annotations/README.md).
@@ -63,16 +63,22 @@ Approches comparées : **A** (LLM → fiche → classifieur, notre application),
 
 ## Résultats des expériences
 
-*Provisoire : mesures sur **valid** (400 tickets). L'évaluation finale se fera une seule fois sur test.* Détails : [JOURNAL.md](JOURNAL.md).
+### Expérience principale (classification) : évaluation finale sur test
+
+400 tickets jamais utilisés pour entraîner ni régler les modèles, évalués **une seule fois** (`scripts/evaluer_test.py`, résultats dans `resultats/test/`). Hyperparamètres choisis par validation croisée à 5 plis sur train, modèle final choisi sur valid. Détails : [JOURNAL.md](JOURNAL.md).
 
 | Approche | Exactitude | F1 macro |
 |---|---|---|
 | Baseline (classe majoritaire) | 0,29 | 0,05 |
-| A · fiche du LLM → régression logistique | 0,38 | 0,21 |
-| B · LLM seul | 0,29 | 0,20 |
-| C · TF-IDF → régression logistique | 0,33 | 0,26 |
+| A · fiche du LLM → régression logistique | **0,37** | 0,25 |
+| B · LLM seul | 0,31 | 0,22 |
+| C · TF-IDF → régression logistique | 0,36 | **0,28** |
 
-Hyperparamètres choisis par validation croisée à 5 plis sur train. Pour A, la régression logistique, un arbre et XGBoost sont à égalité (0,21 à 0,22) : la limite vient de la fiche, pas du modèle. Le champ `type_probleme` porte l'essentiel du modèle A ; `ton` et `impact_large` n'apportent rien (importance par permutation).
+- **Métrique principale : la F1 macro**, parce que les services sont déséquilibrés : chaque service compte autant, même les rares.
+- Les trois approches battent nettement la baseline. L'ordre **C ≥ A ≥ B** est le même en validation croisée, sur valid et sur test, mais les écarts (2 à 3 points) sont de l'ordre du bruit sur 400 tickets : **aucune approche ne se détache clairement.**
+- **Le LLM seul ne connaît pas les conventions de ce support** : il ne prédit jamais Customer Service et envoie 77 tickets à Sales and Pre-Sales, qui n'en a que 12.
+- Pour A, la régression logistique, un arbre et XGBoost sont à égalité : **la limite vient de la fiche, pas du modèle.** Le champ `type_probleme` porte l'essentiel du modèle ; `ton` et `impact_large` n'apportent rien (importance par permutation).
+- Tous réussissent Billing and Payments et Service Outages ; aucun ne trouve General Inquiry (6 tickets) ni Human Resources (8) ; Technical, IT et Product Support se confondent (matrices de confusion dans `resultats/test/`).
 
 LLM utilisé : `claude-haiku-5-5` (Anthropic), extractions du 19 novembre 2026.
 
@@ -82,9 +88,9 @@ LLM utilisé : `claude-haiku-5-5` (Anthropic), extractions du 19 novembre 2026.
 
 ## Limites
 
-*Provisoire, à compléter après l'évaluation finale.*
+*À compléter après l'expérience sur la partie générative.*
 
 - **Données synthétiques et étiquettes bruitées** (par exemple une faille de sécurité d'hôpital envoyée aux Ressources humaines) : aucun modèle ne dépassera un plafond assez bas, et les résultats ne se transposent pas forcément à de vrais tickets.
 - **Petits effectifs :** 400 tickets en test, dont 6 pour General Inquiry et 8 pour Human Resources. Un écart de quelques points entre approches peut n'être que du bruit.
-- **La fiche perd de l'information :** sur valid, A ne dépasse pas B, et C (texte brut) fait mieux. Plusieurs champs (`ton`, `impact_large`) n'apportent presque rien au routage.
+- **La fiche perd de l'information :** A ne fait pas mieux que le texte brut (C), quel que soit le modèle (régression logistique, arbre, XGBoost). Plusieurs champs (`ton`, `impact_large`) n'apportent rien au routage.
 - **Pas de `temperature` réglable** avec Haiku 5.5 : environ 1 fiche sur 5 change d'une extraction à l'autre. Les expériences restent reproductibles grâce au cache des fiches.

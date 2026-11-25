@@ -366,6 +366,39 @@ En gras : les modèles enregistrés (`models/classifieur.joblib` pour A, `models
 
 ---
 
+## 2026-11-25 — ÉVALUATION FINALE SUR TEST (faite une seule fois)
+
+Script : `scripts/evaluer_test.py` ; résultats dans `resultats/test/`. Les modèles étaient figés **avant** (commit `aa97da2`) : réglés sur train, choisis sur valid. Rien n'a été modifié après avoir vu le test. Le script refuse désormais de se relancer, sauf avec `--forcer`.
+
+### Scores (400 tickets de test)
+
+| Approche | Exactitude | F1 macro | F1 pondérée |
+|---|---|---|---|
+| baseline (classe majoritaire) | 0,292 | 0,045 | 0,132 |
+| **A** · LLM → fiche → régression logistique | **0,370** | 0,253 | 0,317 |
+| **B** · LLM seul (Haiku) | 0,305 | 0,219 | 0,273 |
+| **C** · TF-IDF → régression logistique | 0,355 | **0,277** | **0,346** |
+
+### Lecture (faits, puis hypothèses)
+
+- **Fait :** les trois approches battent nettement la baseline (F1 macro de 0,22 à 0,28 contre 0,05).
+- **Fait :** l'ordre est le même qu'en validation croisée et sur valid : **C ≥ A ≥ B en F1 macro**. Mais les écarts sont petits : **C − A = 0,024** et **A − B = 0,034** sur test.
+  - Sur 400 tickets, des écarts de 2 à 3 points sont de l'ordre du bruit (TP6 §7.1). **On ne peut pas affirmer sur ce seul test que C bat A**, ni que A bat B. Ce qui est solide, c'est que l'ordre se répète sur trois mesures indépendantes (CV sur train, valid, test).
+  - L'écart entre A et C était de 0,045 sur valid et de 0,024 sur test : il varie, ce qui confirme qu'il est mal mesuré sur 400 tickets.
+- **Fait (exactitude) :** A est le plus exact (0,37), parce qu'il mise sur Technical Support, la classe majoritaire : 246 prédictions sur 400 pour 117 vrais tickets.
+- **Fait (B) :** le LLM seul **ne prédit jamais Customer Service** (59 tickets réels) et envoie **77 tickets vers Sales and Pre-Sales** (12 réels) ainsi que 192 vers Technical Support. Il ne connaît pas les conventions de ce support : c'est l'argument principal pour entraîner un classifieur.
+- **Fait (par service, F1) :**
+  - les trois approches réussissent **Billing and Payments** (0,66 à 0,74) et **Service Outages and Maintenance** (0,48 à 0,67) : les services au vocabulaire le plus marqué ;
+  - aucune ne trouve **General Inquiry** (6 tickets) ni **Human Resources** (8 tickets) : F1 nulle partout ;
+  - **Technical Support, IT Support et Product Support** se confondent massivement (voir `confusion_A.png`) : des noms proches et des tickets semblables.
+- **Hypothèse :** le plafond bas commun aux trois approches vient surtout des étiquettes bruitées et des services qui se recouvrent, plus que des modèles.
+
+### Ce qui n'a pas été fait
+
+- **Pas d'intervalle de confiance** (bootstrap) : il quantifierait le bruit évoqué plus haut. Ce n'est pas demandé par les consignes ; c'est une piste si le temps le permet.
+
+---
+
 ## Passage de relais : ce qui reste à faire, sans clé d'API
 
 Tout ce qui suit se fait à partir des fichiers `data/*.csv` :
@@ -375,7 +408,7 @@ Tout ce qui suit se fait à partir des fichiers `data/*.csv` :
    - comparer régression logistique, arbre et XGBoost, et régler les hyperparamètres sur valid ou en validation croisée ;
    - regarder l'importance des variables et SHAP.
 2. **Approche C : TF-IDF + régression logistique** sur le texte de `echantillon.csv`, même découpage. — *fait le 25 novembre*
-3. **Évaluation finale, une seule fois, sur test** : baseline, A, B (`service_llm_test.csv`) et C. Mesures : F1 macro, exactitude, matrices de confusion.
+3. **Évaluation finale, une seule fois, sur test** : baseline, A, B (`service_llm_test.csv`) et C. Mesures : F1 macro, exactitude, matrices de confusion. — *faite le 25 novembre (voir plus haut)*
 4. **Expérience générative** — *fichiers d'annotation prêts le 25 novembre (`data/annotations/`) ; reste à annoter puis mesurer*
    - annoter à la main 30 tickets de valid (60 s'il reste du temps), à deux, séparément ;
    - mesurer la justesse champ par champ de `fiches_v1_valid.csv` (zero-shot) et de `fiches_v1_fewshot_valid.csv` (few-shot).

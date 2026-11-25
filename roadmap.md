@@ -530,7 +530,7 @@ Préparez une réponse de 30 secondes à chacune, **chacun de votre côté**.
 - [ ] Un fournisseur LLM de secours est prêt. *(pour l'instant : mode démo sans clé seulement)*
 
 **Expériences**
-- [ ] Une expérience mesurée sur la classification, sur un test jamais vu.
+- [x] Une expérience mesurée sur la classification, sur un test jamais vu. *(25 nov. : `scripts/evaluer_test.py`)*
 - [ ] Une expérience mesurée sur l'extraction, sur des cas annotés à la main.
 - [x] Baseline présente ; métriques adaptées au déséquilibre.
 
