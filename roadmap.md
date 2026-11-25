@@ -182,7 +182,7 @@ L'esthétique n'est pas notée : ne passez pas de temps sur le design.
 ```
 ia-ticket-support/
 ├── README.md                 ← livrable noté (installation, données, licence, résultats, limites)
-├── requirements.txt
+├── pyproject.toml            ← dépendances (requirements.txt y renvoie)
 ├── .env.example              ← ANTHROPIC_API_KEY=xxx, LLM_MODEL=claude-haiku-5-5 (sans vraie clé)
 ├── .gitignore                ← contient .env  (IMPÉRATIF)
 ├── roadmap.md                ← cette roadmap
@@ -196,7 +196,7 @@ ia-ticket-support/
 │   ├── 02_extraction_llm.ipynb
 │   ├── 03_classifieur.ipynb
 │   └── 04_comparaison.ipynb
-├── src/
+├── src/ia_ticket_support/    ← le package Python (installable : pip install -e .)
 │   ├── llm.py                ← client, schéma Pydantic, fonction extraire(), classer_direct()
 │   └── features.py           ← fiche → DataFrame pour le modèle
 ├── models/
@@ -204,7 +204,7 @@ ia-ticket-support/
 └── app.py                    ← l'application Streamlit
 ```
 
-Le code d'extraction (`src/llm.py`) doit être **le même** dans les notebooks et dans l'application : sinon vous évaluez un prompt et vous en déployez un autre.
+Le code d'extraction (`src/ia_ticket_support/llm.py`) doit être **le même** dans les notebooks et dans l'application : sinon vous évaluez un prompt et vous en déployez un autre.
 
 ---
 
@@ -270,7 +270,7 @@ Le calendrier suppose que vous êtes dans le **groupe B** (tirage le 19 novembre
   - **Temps mesuré** : 200 tickets en 42 s avec 5 appels en parallèle, soit environ 7 min pour 2 000 tickets.
   - **Différence avec le cours** : le SDK n'est plus `openai` mais `anthropic`, et la fonction est `client.messages.parse` (au lieu de `client.chat.completions.parse`). Le principe (schéma Pydantic, format garanti mais pas le contenu) reste identique.
   - **Un seul modèle pour toutes les expériences** ; notez son nom exact et la date dans le README (TP6 §4.2).
-  - **Plan B pour la soutenance** : Ollama avec `ministral-3:3b` (vos 16 Go de RAM suffisent), ou des exemples déjà en cache. Attention : Ollama passe par le SDK `openai`, il faut donc une petite couche dans `src/llm.py` qui choisit le fournisseur.
+  - **Plan B pour la soutenance** : Ollama avec `ministral-3:3b` (vos 16 Go de RAM suffisent), ou des exemples déjà en cache. Attention : Ollama passe par le SDK `openai`, il faut donc une petite couche dans `src/ia_ticket_support/llm.py` qui choisit le fournisseur.
 - [ ] Environnement Python : celui du cours + `streamlit`, `datasets` (ou téléchargement direct du CSV).
 
 ### Étape 1 — Explorer les données (S1)
@@ -327,7 +327,7 @@ class FicheTicket(BaseModel):
 
 ### Étape 3 — L'extraction par le LLM (S1-S2)
 
-Notebook `02_extraction_llm.ipynb`, fonctions dans `src/llm.py`.
+Notebook `02_extraction_llm.ipynb`, fonctions dans `src/ia_ticket_support/llm.py`.
 
 - [ ] Écrire `extraire(ticket) -> FicheTicket` avec `client.messages.parse` (SDK `anthropic`), un prompt `system` qui donne le rôle et les consignes, et le ticket **délimité** entre balises (`<ticket>…</ticket>`, TP6 §5.2).
 - [ ] ⚠️ **Pas de `temperature=0` avec Haiku 5.5** : ce modèle refuse le paramètre `temperature` (erreur 400). Le levier de stabilité devient l'`effort` (`low`) et la sortie structurée. C'est un écart avec le TP6 à savoir expliquer à l'oral (voir la question 10 du §10).
@@ -427,7 +427,7 @@ Le classifieur ne peut pas être meilleur que les fiches qu'on lui donne. Il fau
 
 - **Clé d'API dans le dépôt** : éliminatoire selon les consignes. `.env` dans `.gitignore` dès le premier commit. Une clé commitée puis supprimée reste dans l'historique git : il faut alors la **révoquer** chez le fournisseur.
 - **Temps et limites de débit** : avec Haiku, compter 1 à 2 h pour l'ensemble des appels envoyés un par un ; les limites de débit dépendent du niveau de votre compte Anthropic (voir la console). Lancez l'extraction tôt, avec sauvegarde au fil de l'eau.
-- **Prompt différent entre le notebook et l'appli** : mettez-le dans `src/llm.py`, importé des deux côtés.
+- **Prompt différent entre le notebook et l'appli** : mettez-le dans `src/ia_ticket_support/llm.py`, importé des deux côtés.
 - **Une catégorie jamais vue** à la prédiction : `OneHotEncoder(handle_unknown="ignore")`.
 
 ### 8.3 Les limites de fond (à présenter honnêtement en fin d'exposé)

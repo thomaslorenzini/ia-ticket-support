@@ -1,24 +1,40 @@
 [project]
 name = "ia-ticket-support"
 version = "0.1.0"
+description = "Tri de tickets de support : un LLM remplit une fiche structurée, un classifieur prédit le service."
+readme = "README.md"
 authors = [
     { name = "Thomas Lorenzini", email = "thomas.lorenzini@edu.univ-fcomte.fr" },
     { name = "Lïam Abid--Fontaine", email = "liam.abid--fontaine@edu.univ-fcomte.fr" }
 ]
 
-requires-python = ">=3.13"
+# Le .venv du projet est en Python 3.12.
+requires-python = ">=3.12"
 dependencies = [
-    "flask>=3.1.3",
-    "numpy>=2.5.5",
-    "openai>=3.55.1",
-    "pandas>=3.1.1",
-    "python-dotenv>=1.2.4",
-    "scikit-learn>=1.9.1",
-    "scipy>=1.18.1",
-    "streamlit>=1.67.0",
-    "xgboost>=3.4.1",
+    # IA prédictive (TP2, TP3)
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.13",
+    "scikit-learn>=1.6",
+    "xgboost>=2.1",
+    "joblib>=1.4",
+    "matplotlib>=3.9",
+    # IA générative (TP6) : Claude Haiku par l'API Anthropic
+    "anthropic>=0.75",
+    "pydantic>=2.0",
+    "python-dotenv>=1.0",
+    # Données (Hugging Face)
+    "datasets>=3.0",
+    # Application web
+    "streamlit>=1.40",
+]
+
+[project.optional-dependencies]
+notebooks = [
+    "jupyterlab>=4.0",
+    "ipykernel>=6.0",
 ]
 
 [build-system]
-requires = ["uv_build>=0.13.7,<0.14.0"]
+requires = ["uv_build>=0.9,<0.14"]
 build-backend = "uv_build"

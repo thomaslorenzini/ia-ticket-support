@@ -15,8 +15,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src.llm import MODELE, cout_dollars, creer_client  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))  # package dans src/, utilisable sans « pip install -e . »
+from ia_ticket_support.llm import MODELE, cout_dollars, creer_client  # noqa: E402
 
 
 class FicheTest(BaseModel):

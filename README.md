@@ -10,7 +10,7 @@ Un LLM transforme un ticket rédigé librement en fiche structurée ; un classif
 ```bash
 uv venv --python 3.12
 source .venv/bin/activate
-uv pip install -r requirements.txt
+uv pip install -e ".[notebooks]"   # ou : uv pip install -r requirements.txt
 cp .env.example .env    # puis renseigner ANTHROPIC_API_KEY dans .env
 ```
 
@@ -22,7 +22,19 @@ python scripts/test_llm.py
 
 ## Lancer l'application
 
-*À compléter.*
+```bash
+streamlit run app.py
+```
+
+- Onglet **Démo** : fonctionne **sans clé**, sur les tickets de validation déjà passés par le LLM (`data/*.csv`).
+- Onglet **Nouveau ticket** : demande `ANTHROPIC_API_KEY` dans `.env`.
+- Le classifieur est entraîné hors de l'application et chargé depuis `models/classifieur.joblib`.
+
+## Structure du code
+
+- `src/ia_ticket_support/llm.py` : schémas, prompts et appels au LLM (importé par les scripts et l'application).
+- `scripts/` : préparation de l'échantillon, extractions LLM, test de la clé.
+- `app.py` : l'application Streamlit.
 
 ## Données
 

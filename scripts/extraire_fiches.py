@@ -1,6 +1,6 @@
 """Exécute une tâche LLM sur une partie de l'échantillon et enregistre les résultats (cache).
 
-Tâches (définies dans src/llm.py) :
+Tâches (définies dans src/ia_ticket_support/llm.py) :
 - fiche         : fiche structurée, zero-shot (approche A)        -> data/fiches_v1_<split>.csv
 - fiche_fewshot : fiche structurée, avec 3 exemples (expérience)   -> data/fiches_v1_fewshot_<split>.csv
 - service       : le LLM choisit seul le service (approche B)      -> data/service_llm_<split>.csv
@@ -24,8 +24,8 @@ from pathlib import Path
 import pandas as pd
 
 RACINE = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RACINE))
-from src.llm import MODELE, TACHES, VERSION_SCHEMA, appeler_lot  # noqa: E402
+sys.path.insert(0, str(RACINE / "src"))  # package dans src/, utilisable sans « pip install -e . »
+from ia_ticket_support.llm import MODELE, TACHES, VERSION_SCHEMA, appeler_lot  # noqa: E402
 
 META = ["id_source", "erreur", "stop_reason", "tokens_entree", "tokens_sortie", "cout"]
 
