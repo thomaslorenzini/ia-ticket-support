@@ -1,0 +1,40 @@
+|--- fiche__mentionne_argent_True <= 0.50
+|   |--- fiche__type_probleme_outage <= 0.50
+|   |   |--- fiche__type_probleme_feature_or_change_request <= 0.50
+|   |   |   |--- fiche__nature_request <= 0.50
+|   |   |   |   |--- class: Technical Support
+|   |   |   |--- fiche__nature_request >  0.50
+|   |   |   |   |--- class: Sales and Pre-Sales
+|   |   |--- fiche__type_probleme_feature_or_change_request >  0.50
+|   |   |   |--- fiche__produit_account_or_subscription <= 0.50
+|   |   |   |   |--- class: General Inquiry
+|   |   |   |--- fiche__produit_account_or_subscription >  0.50
+|   |   |   |   |--- class: Human Resources
+|   |--- fiche__type_probleme_outage >  0.50
+|   |   |--- fiche__nature_problem <= 0.50
+|   |   |   |--- fiche__urgence_exprimee_medium <= 0.50
+|   |   |   |   |--- class: Service Outages and Maintenance
+|   |   |   |--- fiche__urgence_exprimee_medium >  0.50
+|   |   |   |   |--- class: Service Outages and Maintenance
+|   |   |--- fiche__nature_problem >  0.50
+|   |   |   |--- fiche__impact_large_False <= 0.50
+|   |   |   |   |--- class: IT Support
+|   |   |   |--- fiche__impact_large_False >  0.50
+|   |   |   |   |--- class: Human Resources
+|--- fiche__mentionne_argent_True >  0.50
+|   |--- fiche__type_probleme_billing_or_payment <= 0.50
+|   |   |--- fiche__urgence_exprimee_high <= 0.50
+|   |   |   |--- fiche__type_probleme_pricing_or_purchase <= 0.50
+|   |   |   |   |--- class: Billing and Payments
+|   |   |   |--- fiche__type_probleme_pricing_or_purchase >  0.50
+|   |   |   |   |--- class: Billing and Payments
+|   |   |--- fiche__urgence_exprimee_high >  0.50
+|   |   |   |--- fiche__produit_software <= 0.50
+|   |   |   |   |--- class: Billing and Payments
+|   |   |   |--- fiche__produit_software >  0.50
+|   |   |   |   |--- class: General Inquiry
+|   |--- fiche__type_probleme_billing_or_payment >  0.50
+|   |   |--- fiche__ton_frustrated <= 0.50
+|   |   |   |--- class: Billing and Payments
+|   |   |--- fiche__ton_frustrated >  0.50
+|   |   |   |--- class: Billing and Payments

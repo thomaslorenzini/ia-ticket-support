@@ -216,15 +216,62 @@ Le jeu **test n'a pas été regardé** : il ne sert qu'une fois, à la fin, pour
 
 ---
 
+## 2026-11-25 — Passage à Streamlit et structure du code
+
+- **Choix : Streamlit plutôt que Flask.**
+  - **Pourquoi :** l'esthétique n'est pas notée et la partie web « n'est pas ce qui est évalué » (consignes). Streamlit affiche directement fiches, probabilités et graphiques en Python, sans API ni JavaScript.
+- **Choix : un seul package, `src/ia_ticket_support/`** (`llm.py`, `features.py`), importé par les scripts et par l'application. Les prompts et la préparation des données évalués sont ainsi exactement ceux qui sont déployés.
+- `pyproject.toml` est la source unique des dépendances (Python ≥ 3.12, `anthropic`, `pydantic`) ; `requirements.txt` y renvoie.
+- L'application a un **mode démo sans clé** (tickets de validation déjà extraits) : il sert aussi de plan B le jour de la soutenance.
+
+---
+
+## 2026-11-25 — Premiers classifieurs (approches A et C), mesurés sur VALID
+
+Script : `scripts/entrainer_classifieur.py`. Entraînement sur les 1 200 tickets de train, mesure sur les 400 de valid. **Test n'est toujours pas utilisé.**
+
+### Modèles
+
+- **A, fiche + régression logistique :** chaque champ de la fiche passe par un `OneHotEncoder` (catégories ; une valeur inconnue donne une ligne de zéros).
+- **A, fiche + arbre de profondeur 4 :** pas pour le score, **pour l'exposé** : au plus 16 feuilles, lisible à voix haute (`resultats/arbre_A.txt`).
+- **C, TF-IDF + régression logistique :** sujet + corps, unigrammes et bigrammes, `sublinear_tf`, mots vides anglais retirés, `min_df=2`.
+- **B :** réponses du LLM déjà en cache (`data/service_llm_valid.csv`).
+- Seul réglage : `class_weight` (`None` ou `balanced`), choisi sur valid d'après la F1 macro. **Règle d'égalité :** un écart de F1 macro inférieur à 0,02 est du bruit sur 400 tickets ; on départage alors par l'exactitude.
+
+### Résultats sur VALID (`resultats/valid_etape1.csv`)
+
+| Approche | Modèle | Réglage | Exactitude | F1 macro | F1 pondérée |
+|---|---|---|---|---|---|
+| 0 | baseline (classe majoritaire) | | 0,292 | 0,045 | 0,132 |
+| **A** | **fiche + LR** | **`class_weight=None`** | **0,372** | **0,195** | **0,308** |
+| A | fiche + LR | `balanced` | 0,205 | 0,201 | 0,222 |
+| A | fiche + arbre (prof. 4) | `balanced` | 0,282 | 0,166 | 0,219 |
+| C | TF-IDF + LR | `None` | 0,355 | 0,170 | 0,288 |
+| **C** | **TF-IDF + LR** | **`balanced`** | **0,342** | **0,262** | **0,342** |
+| B | LLM seul (Haiku) | | 0,292 | 0,199 | 0,255 |
+
+En gras : les modèles enregistrés (`models/classifieur.joblib` pour A, `models/tfidf.joblib` pour C, et `models/arbre.joblib`).
+
+### Ce qu'on en tire (provisoire : valid, 400 tickets)
+
+- **Fait :** A (0,195) et B (0,199) sont **à égalité** en F1 macro ; C fait mieux (0,262). L'écart de C, environ 6 points, est à confirmer sur test, avec des intervalles de confiance.
+- **Fait :** `class_weight=balanced` **ne sert à rien pour A** (+0,006 de F1 macro) mais fait **chuter l'exactitude de 0,37 à 0,21**. Pour C, il apporte +0,09 de F1 macro pour −0,01 d'exactitude.
+  - **Hypothèse :** une fiche n'a qu'un petit nombre de combinaisons possibles. Beaucoup de tickets de services différents ont **la même fiche** ; repondérer les classes rares fait alors basculer des fiches entières vers ces classes, sans les reconnaître mieux. Le texte, plus riche, permet au contraire de vraiment repérer des tickets rares.
+- **Fait :** A sans repondération envoie **256 tickets sur 400 vers Technical Support** et ne prédit jamais General Inquiry, Human Resources ni Returns and Exchanges. B avait le même travers (202 sur 400).
+- **Fait :** ce que A sait faire, c'est **Billing and Payments** (précision 0,77) : `mentionne_argent` et `type_probleme=billing_or_payment` sont des signaux nets. C'est aussi la première coupure de l'arbre.
+- **Hypothèse à tester :** la fiche à 7 champs **perd de l'information** par rapport au texte. La courbe d'apprentissage (F1 en fonction du nombre de tickets d'entraînement) dira si la fiche garde un avantage quand les exemples sont rares.
+
+---
+
 ## Passage de relais : ce qui reste à faire, sans clé d'API
 
 Tout ce qui suit se fait à partir des fichiers `data/*.csv` :
 
-1. **Approche A : classifieur sur les fiches**
+1. **Approche A : classifieur sur les fiches** — *première version faite le 25 novembre (régression logistique et arbre, voir plus haut) ; reste XGBoost, le réglage en validation croisée, l'importance des variables*
    - entraîner sur `fiches_v1_train.csv` avec les colonnes de `FicheTicket` et la cible `queue` d'`echantillon.csv`, jointure sur `id_source` ;
    - comparer régression logistique, arbre et XGBoost, et régler les hyperparamètres sur valid ou en validation croisée ;
    - regarder l'importance des variables et SHAP.
-2. **Approche C : TF-IDF + régression logistique** sur le texte de `echantillon.csv`, même découpage.
+2. **Approche C : TF-IDF + régression logistique** sur le texte de `echantillon.csv`, même découpage. — *fait le 25 novembre*
 3. **Évaluation finale, une seule fois, sur test** : baseline, A, B (`service_llm_test.csv`) et C. Mesures : F1 macro, exactitude, matrices de confusion.
 4. **Expérience générative** :
    - annoter à la main environ 60 tickets de valid, à deux, séparément ;
