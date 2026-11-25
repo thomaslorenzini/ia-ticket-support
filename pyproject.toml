@@ -25,6 +25,8 @@ dependencies = [
     "python-dotenv>=1.0",
     # Données (Hugging Face)
     "datasets>=3.0",
+    # Fichiers d'annotation (Excel, avec listes déroulantes)
+    "openpyxl>=3.1",
     # Application web
     "streamlit>=1.40",
 ]

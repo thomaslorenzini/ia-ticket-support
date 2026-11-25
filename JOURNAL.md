@@ -300,6 +300,21 @@ Constat : plusieurs chiffres clés du journal (fuite par paraphrases, informatio
 
 ---
 
+## 2026-11-25 — Préparation de l'annotation à la main
+
+Script : `scripts/preparer_annotation.py` · mode d'emploi : `data/annotations/README.md`.
+
+- **Rappel des consignes (fait) :** une expérience mesurée sur la partie générative est obligatoire ; l'annotation à la main n'en est qu'**un exemple** (« par exemple sur un jeu de cas annotés à la main »). On a déjà une expérience sans annotation : `nature` contre la colonne `type`, zero-shot 69 % contre few-shot 68 % sur 400 tickets. Elle n'évalue qu'un champ sur 7, et contre une étiquette synthétique : l'annotation la complète.
+- **Choix : 30 tickets obligatoires, 30 facultatifs.**
+  - **Pourquoi :** avec 30 tickets, une justesse d'environ 70 % a une marge d'environ ±16 points ; avec 60, d'environ ±12. Doubler le travail ne gagne que 4 points de précision. 30 suffisent pour des ordres de grandeur par champ, l'accord entre annotateurs et la lecture des erreurs ; la comparaison zero-shot / few-shot repose, elle, sur les 400 tickets du champ `nature`.
+  - Les 60 tickets sont tirés une fois pour toutes (valid, graine 42) : le lot 2 s'ajoute sans rien régénérer. Le lot 1 couvre 8 services sur 10, les deux lots les 10.
+- **Choix : les deux annotateurs annotent les mêmes tickets**, séparément, pour mesurer leur accord (kappa de Cohen). Les désaccords sont ensuite tranchés ensemble pour obtenir la référence.
+- **Choix : ni la fiche du LLM ni le service réel dans les fichiers**, pour éviter de recopier le LLM (biais d'ancrage) ou de choisir `type_probleme` d'après le service.
+- **Choix : mêmes définitions que le LLM.** L'onglet « consigne » reprend les descriptions du schéma et les règles du prompt. `ton` n'a pas de définition, pour les humains comme pour le LLM.
+- **Choix : Excel avec listes déroulantes** : seules les valeurs du schéma sont acceptées, donc pas de faute de frappe à nettoyer. Les listes sont dans un onglet caché, car Excel limite une liste écrite en ligne à 255 caractères et celle de `type_probleme` les dépasse. Dépendance ajoutée : `openpyxl`.
+
+---
+
 ## Passage de relais : ce qui reste à faire, sans clé d'API
 
 Tout ce qui suit se fait à partir des fichiers `data/*.csv` :

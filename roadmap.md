@@ -369,6 +369,14 @@ Script `scripts/entrainer_classifieur.py` (au lieu d'un notebook : relançable d
 
 Voir le §7 ci-dessous. C'est la partie qui rapporte le plus de points et que les binômes bâclent le plus souvent.
 
+**Annotation à la main (expérience générative, §7.2)** — mode d'emploi : [data/annotations/README.md](data/annotations/README.md)
+
+- [x] Préparer les fichiers : 60 tickets de valid (graine 42), un fichier Excel par annotateur, listes déroulantes, sans la fiche du LLM ni le service. *(25 nov., `scripts/preparer_annotation.py`)*
+- [ ] Lot 1 : tickets 1 à 30, annotés **chacun de son côté** (Thomas, Lïam).
+- [ ] Lot 2, facultatif : tickets 31 à 60, s'il reste du temps.
+- [ ] Mesurer l'accord entre annotateurs, puis mettre en commun les désaccords pour obtenir une référence.
+- [ ] Mesurer la justesse du LLM par champ, en zero-shot et en few-shot.
+
 ### Étape 7 — README, nettoyage, exposé (S4)
 
 - [ ] README : installation et lancement (testé sur une machine vierge, ou au moins dans un dossier cloné à neuf), données + source + **licence CC BY-NC 4.0**, rôle de chaque notion, tableaux de résultats, **limites**.
@@ -399,7 +407,7 @@ Consigne : **au moins une expérience mesurée par notion.** Voici ce que je pro
 
 Le classifieur ne peut pas être meilleur que les fiches qu'on lui donne. Il faut donc **évaluer l'extraction elle-même**.
 
-- **Annotez à la main ~60 tickets** (du jeu valid) : pour chacun, la bonne valeur de chaque champ de la fiche. Annotez **à deux, séparément**, puis comparez : si vous n'êtes pas d'accord entre vous sur le « ton », le LLM ne peut pas avoir « raison ». C'est une observation à mettre dans l'exposé.
+- **Annotez à la main ~60 tickets** *(choix du 25 nov. : 30 obligatoires, 30 de plus s'il reste du temps)* (du jeu valid) : pour chacun, la bonne valeur de chaque champ de la fiche. Annotez **à deux, séparément**, puis comparez : si vous n'êtes pas d'accord entre vous sur le « ton », le LLM ne peut pas avoir « raison ». C'est une observation à mettre dans l'exposé.
 - Mesurez, **champ par champ**, la part de valeurs correctes.
 - Comparez **deux versions du prompt**, au choix :
   - **zero-shot vs few-shot** (3 tickets résolus dans le prompt, TP6 §5.1) ;

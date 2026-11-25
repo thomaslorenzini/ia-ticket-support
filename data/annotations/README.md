@@ -1,0 +1,39 @@
+# Annotation à la main des fiches
+
+Expérience sur la partie générative : **le LLM remplit-il correctement la fiche ?**
+On compare les fiches du LLM à celles remplies par deux humains, champ par champ.
+
+## Les fichiers
+
+| Fichier | Contenu |
+|---|---|
+| `annotation_thomas.xlsx` | à remplir par Thomas |
+| `annotation_liam.xlsx` | à remplir par Lïam |
+| `tickets_annotes.csv` | les `id_source` tirés (60 tickets de valid, graine 42), dans l'ordre des fichiers |
+
+Les fichiers sont générés par `scripts/preparer_annotation.py`. Le script **n'écrase jamais** un fichier existant.
+
+## Comment annoter
+
+1. Ouvrir **son** fichier dans Excel ou LibreOffice Calc. Dans Numbers, les listes déroulantes risquent de ne pas être conservées (non vérifié).
+2. Lire l'onglet **consigne** : la définition de chaque champ et les règles, qui sont **les mêmes que celles données au LLM**.
+3. Pour chaque ticket, remplir les 7 cases avec la **liste déroulante**. Une valeur hors liste est refusée.
+4. **D'abord les tickets 1 à 30 (en jaune) : c'est le minimum.** Les tickets 31 à 60 (en bleu) sont facultatifs, à faire s'il reste du temps.
+5. Si tu hésites vraiment entre deux valeurs, choisis-en une et note l'autre dans la colonne `commentaire`.
+6. Enregistrer en `.xlsx` (même nom), puis commit.
+
+## Règles importantes
+
+- **Annoter seul**, sans en parler à l'autre avant d'avoir fini : on mesure aussi votre accord entre vous.
+- **Ne pas regarder** les fiches du LLM (`data/fiches_v1_*.csv`) ni le service réel du ticket avant d'avoir fini : sinon on recopie au lieu de juger.
+- Ne te fonder que sur ce qui est écrit dans le ticket. Si l'information manque, choisir `none_or_unclear`, `other` ou `false`.
+- `urgence_exprimee` : l'urgence que **le client exprime**, pas celle que tu estimes.
+
+## Ce qu'on mesurera ensuite
+
+Sur les tickets remplis **par les deux** (30, ou 60 si le lot 2 est fait) :
+
+- l'**accord entre vous deux**, champ par champ (pourcentage et kappa de Cohen). Si deux humains ne sont d'accord qu'à 70 % sur un champ, on ne peut pas exiger mieux du LLM ;
+- après mise en commun des désaccords, une **référence** ; puis la **justesse du LLM** par champ, en zero-shot et en few-shot.
+
+Précision attendue : avec 30 tickets, une justesse d'environ 70 % a une marge d'environ ±16 points. Ce sont des ordres de grandeur.
