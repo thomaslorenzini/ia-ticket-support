@@ -275,6 +275,8 @@ Le calendrier suppose que vous êtes dans le **groupe B** (tirage le 19 novembre
 
 ### Étape 1 — Explorer les données (S1)
 
+> ✅ *25 nov. :* exploration reproductible dans `notebooks/01_exploration.ipynb` (voir JOURNAL).
+
 Notebook `01_exploration.ipynb`. Répondez par écrit à ces questions :
 
 - [ ] Combien de tickets, combien par langue, par version ?

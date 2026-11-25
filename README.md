@@ -40,6 +40,7 @@ python scripts/entrainer_classifieur.py   # réentraîne et réécrit models/ et
 - `src/ia_ticket_support/features.py` : préparation des données des classifieurs (fiche → X, texte brut).
 - `scripts/` : préparation de l'échantillon, extractions LLM, entraînement des classifieurs, test de la clé.
 - `models/` : classifieurs entraînés ; `resultats/` : scores et arbre lisible.
+- `notebooks/01_exploration.ipynb` : exploration des données, fuite par paraphrases, diagnostic des fiches (sans appel au LLM).
 - `app.py` : l'application Streamlit.
 
 ## Données

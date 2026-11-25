@@ -263,6 +263,43 @@ En gras : les modèles enregistrés (`models/classifieur.joblib` pour A, `models
 
 ---
 
+## 2026-11-25 — Notebook d'exploration : les chiffres du 19 novembre rendus reproductibles
+
+Constat : plusieurs chiffres clés du journal (fuite par paraphrases, information mutuelle, stabilité, accord de `nature`) venaient d'essais **non conservés**. Aucun fichier du dépôt ne permettait de les recalculer.
+`notebooks/01_exploration.ipynb` les recalcule sans appel au LLM (environ 45 s), et sert de support visuel pour l'exposé.
+
+### Ce qui se retrouve à l'identique (fait)
+
+- Paraphrases : similarité médiane avec le plus proche voisin **0,79** ; **46 %** des tickets ont un voisin à plus de 0,8.
+- Seuils de regroupement : 9 570 groupes à 0,7 (plus gros groupe : 57) ; groupe géant de 3 940 tickets à 0,5.
+- Information mutuelle de la v0 (200 tickets) : mêmes valeurs (`type_probleme` 0,36, `produit` 0,19, `ton` 0,02).
+- Stabilité : **82 %** de fiches identiques ; accord `nature` / `type` : **69 %** en zero-shot, **68 %** en few-shot.
+
+### Ce qui diffère, et pourquoi
+
+- **« Même service dans 100 % des cas » → en réalité 99,5 %.** Correction mineure, conclusion inchangée.
+- **Le tableau de la fuite ne se reproduit pas au centième**, car le modèle TF-IDF du 19 novembre n'a pas été conservé. Avec le modèle de l'approche C (bigrammes, `class_weight=balanced`) :
+
+  | Découpage | Exactitude | F1 macro |
+  |---|---|---|
+  | baseline | 0,29 | 0,05 |
+  | aléatoire (naïf) | 0,56 | 0,58 |
+  | par groupe, seuil 0,5 | 0,39 | 0,36 |
+  | par groupe, seuil 0,6 | 0,34 | 0,30 |
+  | par groupe, seuil 0,7 | 0,37 | 0,34 |
+
+  → **Le constat tient** : environ 0,58 en aléatoire contre 0,30 à 0,36 par groupe. Les chiffres à citer désormais sont ceux du notebook.
+- **Nouveau (fait) :** en relâchant la régularisation (`C=10`), la F1 macro passe de 0,58 à **0,71** en découpage aléatoire, mais seulement de 0,34 à 0,35 par groupe. Avec une fuite, on aurait aussi **choisi le mauvais modèle** : celui qui mémorise le mieux. C'est un bon exemple pour l'exposé.
+
+### Fiches v1, sur les 1 200 tickets d'entraînement (fait)
+
+- Information mutuelle : `type_probleme` 0,28, `mentionne_argent` 0,12, `produit` 0,12, `nature` 0,05, `urgence_exprimee` 0,03, **`impact_large` 0,02**, **`ton` 0,01**.
+  - `impact_large`, créé en v1 pour remplacer `portee_impact`, est **informatif** (40 % de vrai) **mais presque sans lien avec le service**.
+  - Les valeurs v0 (sur 200 tickets) et v1 (sur 1 200) ne se comparent pas directement : l'information mutuelle estimée sur peu de données est biaisée vers le haut.
+- `ton` : 2 % de « frustrated » en v1 (0 en v0), toujours aucun « angry ».
+
+---
+
 ## Passage de relais : ce qui reste à faire, sans clé d'API
 
 Tout ce qui suit se fait à partir des fichiers `data/*.csv` :
