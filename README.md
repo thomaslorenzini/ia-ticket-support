@@ -28,12 +28,18 @@ streamlit run app.py
 
 - Onglet **Démo** : fonctionne **sans clé**, sur les tickets de validation déjà passés par le LLM (`data/*.csv`).
 - Onglet **Nouveau ticket** : demande `ANTHROPIC_API_KEY` dans `.env`.
-- Le classifieur est entraîné hors de l'application et chargé depuis `models/classifieur.joblib`.
+- Les classifieurs sont entraînés hors de l'application, puis chargés depuis `models/` :
+
+```bash
+python scripts/entrainer_classifieur.py   # réentraîne et réécrit models/ et resultats/
+```
 
 ## Structure du code
 
 - `src/ia_ticket_support/llm.py` : schémas, prompts et appels au LLM (importé par les scripts et l'application).
-- `scripts/` : préparation de l'échantillon, extractions LLM, test de la clé.
+- `src/ia_ticket_support/features.py` : préparation des données des classifieurs (fiche → X, texte brut).
+- `scripts/` : préparation de l'échantillon, extractions LLM, entraînement des classifieurs, test de la clé.
+- `models/` : classifieurs entraînés ; `resultats/` : scores et arbre lisible.
 - `app.py` : l'application Streamlit.
 
 ## Données
@@ -46,7 +52,14 @@ streamlit run app.py
 
 ## Résultats des expériences
 
-*À compléter.* LLM utilisé : `claude-haiku-5-5` (Anthropic), date des extractions à préciser.
+*Provisoire : mesures sur **valid** (400 tickets). L'évaluation finale se fera une seule fois sur test.* Détails : [JOURNAL.md](JOURNAL.md).
+
+| Approche | Exactitude | F1 macro |
+|---|---|---|
+| Baseline (classe majoritaire) | 0,29 | 0,05 |
+| A · fiche du LLM → régression logistique | 0,37 | 0,20 |
+| B · LLM seul | 0,29 | 0,20 |
+| C · TF-IDF → régression logistique | 0,34 | 0,26 | LLM utilisé : `claude-haiku-5-5` (Anthropic), date des extractions à préciser.
 
 ## Limites
 

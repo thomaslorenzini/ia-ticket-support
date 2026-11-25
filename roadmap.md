@@ -338,20 +338,22 @@ Notebook `02_extraction_llm.ipynb`, fonctions dans `src/ia_ticket_support/llm.py
 
 ### Étape 4 — Le classifieur (S2)
 
-Notebook `03_classifieur.ipynb`. Exactement la démarche du TP2 :
+Script `scripts/entrainer_classifieur.py` (au lieu d'un notebook : relançable d'une commande). Exactement la démarche du TP2 :
 
-- [ ] `X` = les colonnes de la fiche, `y` = le service.
-- [ ] Baseline `DummyClassifier` → score de référence.
-- [ ] `Pipeline(ColumnTransformer(OneHotEncoder), LogisticRegression)` → premier vrai modèle.
-- [ ] Un arbre de décision (lisible : vous pourrez le montrer en cours), puis XGBoost ou une forêt aléatoire.
+- [x] `X` = les colonnes de la fiche, `y` = le service. *(25 nov.)*
+- [x] Baseline `DummyClassifier` → score de référence. *(25 nov.)*
+- [x] `Pipeline(ColumnTransformer(OneHotEncoder), LogisticRegression)` → premier vrai modèle. *(25 nov.)*
+- [x] Un arbre de décision (lisible : vous pourrez le montrer en cours) *(25 nov., profondeur 4, `resultats/arbre_A.txt`)*
+- [ ] puis XGBoost ou une forêt aléatoire.
 - [ ] Réglage des hyperparamètres par **validation croisée** sur train (ou sur valid pour XGBoost avec arrêt anticipé).
-- [ ] `joblib.dump` du meilleur pipeline dans `models/`.
+- [x] `joblib.dump` du meilleur pipeline dans `models/`. *(25 nov.)*
+- [x] Approche C (TF-IDF + LR) entraînée dans le même script. *(25 nov.)*
 
 ### Étape 5 — L'application minimale (fin S2 = point d'étape)
 
-- [ ] `app.py` Streamlit : zone de texte → `extraire()` → `st.json(fiche)` → `modele.predict_proba` → `st.bar_chart` des probabilités ; et à côté `classer_direct()`.
-- [ ] Modèle chargé avec `@st.cache_resource` (une fois au démarrage).
-- [ ] Clé lue dans `.env`.
+- [x] *(25 nov.)* `app.py` Streamlit : zone de texte → `extraire()` → `st.json(fiche)` → `modele.predict_proba` → `st.bar_chart` des probabilités ; et à côté `classer_direct()`.
+- [x] Modèle chargé avec `@st.cache_resource` (une fois au démarrage). *(25 nov.)*
+- [x] Clé lue dans `.env`. Sans clé : mode démo sur les tickets déjà extraits. *(25 nov.)*
 
 **Pour le point d'étape, « moche mais branché » suffit.** Les deux notions doivent être visibles, même si les résultats sont mauvais.
 
