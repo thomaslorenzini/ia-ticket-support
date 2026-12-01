@@ -374,7 +374,7 @@ Voir le §7 ci-dessous. C'est la partie qui rapporte le plus de points et que le
 - [x] Préparer les fichiers : 60 tickets de valid (graine 42), un fichier Excel par annotateur, listes déroulantes, sans la fiche du LLM ni le service. *(25 nov., `scripts/preparer_annotation.py`)*
 - [ ] Lot 1 : tickets 1 à 30, annotés **chacun de son côté** (Thomas, Lïam).
 - [ ] Lot 2, facultatif : tickets 31 à 60, s'il reste du temps.
-- [ ] Mesurer l'accord entre annotateurs, puis mettre en commun les désaccords pour obtenir une référence.
+- [ ] Mesurer l'accord entre annotateurs, puis mettre en commun les désaccords pour obtenir une référence. *(script prêt le 1er déc. : `scripts/mesurer_annotation.py`, testé sur des annotations simulées)*
 - [ ] Mesurer la justesse du LLM par champ, en zero-shot et en few-shot.
 
 ### Étape 7 — README, nettoyage, exposé (S4)

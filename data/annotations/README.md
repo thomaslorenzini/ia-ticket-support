@@ -37,3 +37,17 @@ Sur les tickets remplis **par les deux** (30, ou 60 si le lot 2 est fait) :
 - après mise en commun des désaccords, une **référence** ; puis la **justesse du LLM** par champ, en zero-shot et en few-shot.
 
 Précision attendue : avec 30 tickets, une justesse d'environ 70 % a une marge d'environ ±16 points. Ce sont des ordres de grandeur.
+
+## Lancer la mesure (une fois que les deux ont fini)
+
+```bash
+.venv/bin/python scripts/mesurer_annotation.py
+```
+
+1. Le script affiche l'accord entre vous deux et écrit `desaccords.csv`.
+2. Remplissez ensemble la colonne `reference` de ce fichier, puis enregistrez-le sous le nom `reference.csv`.
+3. Relancez le script : il calcule la justesse du LLM par champ, en zero-shot et en few-shot, avec un intervalle de confiance à 95 %. Les résultats sont dans `resultats/annotation/`.
+
+Tant qu'un désaccord n'est pas tranché, il est exclu de la mesure pour ce champ. Si un seul fichier est rempli, le script saute l'accord et prend cet annotateur comme référence : c'est une limite à signaler.
+
+**Ne lancez pas le script avant d'avoir fini d'annoter** : il lit les fiches du LLM.
