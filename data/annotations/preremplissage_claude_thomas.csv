@@ -1,0 +1,31 @@
+n,id_source,produit,type_probleme,nature,urgence_exprimee,ton,impact_large,mentionne_argent,commentaire
+1,13414,software,integration_or_compatibility,problem,low,neutral,false,false,hésite produit : data_system
+2,18478,network,connectivity,incident,low,neutral,true,false,hésite produit : saas_cloud_platform (« several platforms »)
+3,2026,data_system,security_or_data_breach,incident,medium,polite,true,false,« serious » sans mot d'urgence : medium plutôt que high ; impact_large car données de patients
+4,13519,data_system,technical_guidance,request,low,polite,false,false,hésite type : product_question
+5,5681,data_system,feature_or_change_request,change,low,neutral,false,false,
+6,4987,saas_cloud_platform,connectivity,problem,low,neutral,false,false,hésite produit : data_system (MySQL) ; nature : incident
+7,22945,software,technical_guidance,request,low,polite,false,false,hésite type : integration_or_compatibility
+8,5759,data_system,product_question,request,low,polite,false,false,
+9,17818,account_or_subscription,billing_or_payment,incident,medium,polite,false,true,« as soon as possible » : medium
+10,7964,data_system,security_or_data_breach,incident,low,neutral,false,false,aucune urgence exprimée malgré la gravité
+11,720,software,malfunction_or_crash,incident,high,polite,true,false,hésite produit : hardware (appareils médicaux)
+12,25879,none_or_unclear,other,problem,low,neutral,false,false,
+13,3252,data_system,technical_guidance,request,low,polite,false,false,
+14,3872,software,malfunction_or_crash,incident,low,polite,true,false,impact_large : outils de toute l'agence hors service
+15,8456,network,connectivity,incident,low,neutral,true,false,déjà résolu ; hésite type : other
+16,2315,data_system,malfunction_or_crash,problem,low,polite,true,false,"lenteurs : aucune catégorie « performance », hésite other"
+17,18404,saas_cloud_platform,technical_guidance,request,low,polite,false,false,
+18,26720,data_system,product_question,request,low,polite,false,false,
+19,15284,software,integration_or_compatibility,problem,low,neutral,false,false,hésite type : malfunction_or_crash
+20,27463,data_system,technical_guidance,request,low,polite,false,false,
+21,4306,none_or_unclear,other,request,low,neutral,false,false,ticket sans demande ni problème : aucune nature ne convient
+22,921,saas_cloud_platform,technical_guidance,request,low,neutral,false,false,
+23,27928,none_or_unclear,product_question,request,low,polite,false,false,
+24,18010,data_system,product_question,request,low,polite,false,false,
+25,17,none_or_unclear,product_question,request,low,polite,false,false,hésite type : pricing_or_purchase
+26,28241,software,return_refund_or_exchange,problem,low,neutral,true,false,retours ≠ remboursement explicite ; impact_large discutable
+27,7107,data_system,technical_guidance,request,low,polite,false,false,
+28,14730,none_or_unclear,other,problem,low,neutral,false,false,
+29,17605,data_system,malfunction_or_crash,incident,medium,polite,false,false,« at the earliest possible time » : medium
+30,6586,network,connectivity,problem,low,neutral,false,false,hésite : data_system + data_or_reporting_issue (SQL Server)

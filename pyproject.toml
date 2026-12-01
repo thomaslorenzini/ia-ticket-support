@@ -15,8 +15,10 @@ dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
     "scipy>=1.13",
-    "scikit-learn>=1.6",
-    "xgboost>=2.1",
+    # Versions figées : celles qui ont entraîné models/*.joblib. Une autre version
+    # peut refuser de charger ces modèles, ou les charger avec des avertissements.
+    "scikit-learn==1.9.1",
+    "xgboost==3.4.1",
     "joblib>=1.4",
     "matplotlib>=3.9",
     # IA générative (TP6) : Claude Haiku par l'API Anthropic

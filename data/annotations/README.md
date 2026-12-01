@@ -51,3 +51,12 @@ Précision attendue : avec 30 tickets, une justesse d'environ 70 % a une marge d
 Tant qu'un désaccord n'est pas tranché, il est exclu de la mesure pour ce champ. Si un seul fichier est rempli, le script saute l'accord et prend cet annotateur comme référence : c'est une limite à signaler.
 
 **Ne lancez pas le script avant d'avoir fini d'annoter** : il lit les fiches du LLM.
+
+## Méthode réellement suivie (1er décembre)
+
+- **Thomas** : le lot 1 (tickets 1 à 30) a été **pré-annoté par Claude (Opus 5.5)**, sans voir les fiches du LLM évalué, et **annoté à la main par Thomas sur papier**, séparément. Les deux annotations ont été comparées : identiques sur les 210 cases. La pré-annotation d'origine, avec les hésitations de Claude (colonne `commentaire`), est gardée dans `preremplissage_claude_thomas.csv`.
+- **Lïam** annote seul, sans pré-remplissage : son fichier sert de contrôle indépendant.
+
+**Limites à signaler :**
+- **Accord parfait Thomas–Claude (210 / 210).** C'est rassurant sur la clarté des tickets, mais deux annotateurs aussi d'accord restent rares : l'annotation de Lïam dira si c'est le cas pour un annotateur sans contact avec la pré-annotation.
+- **Même famille de modèles.** Claude Opus et Claude Haiku (le LLM évalué) peuvent faire les mêmes erreurs. La référence de Thomas risque donc de favoriser Haiku. Comparer l'accord Haiku–Thomas avec l'accord Haiku–Lïam permet de le vérifier.

@@ -3,7 +3,7 @@
 Projet du module d'IA (BUT 3) — sujet 5 : **classification × sorties structurées**.
 Un LLM transforme un ticket rédigé librement en fiche structurée ; un classifieur entraîné sur ces fiches prédit le service destinataire. L'application compare cette approche à un LLM qui classe seul.
 
-> 🚧 En construction. Feuille de route : [roadmap.md](roadmap.md) · Consignes : [projet-cours-utile/Projet.md](projet-cours-utile/Projet.md)
+Feuille de route : [roadmap.md](roadmap.md) · Consignes : [projet-cours-utile/Projet.md](projet-cours-utile/Projet.md)
 
 ## Installation
 
@@ -84,13 +84,34 @@ LLM utilisé : `claude-haiku-5-5` (Anthropic), extractions du 19 novembre 2026.
 
 **Exploration (notebook `01_exploration`) :** avec un découpage aléatoire, TF-IDF atteint 0,58 de F1 macro ; en gardant les paraphrases du même côté, il retombe entre 0,30 et 0,36. C'est la raison de l'échantillon à un ticket par famille.
 
-**Partie générative (provisoire) :** sans `temperature` (refusée par Haiku 5.5), 82 % des fiches ressortent identiques sur 50 tickets extraits deux fois. Le champ `nature` est d'accord avec la colonne `type` du jeu de données pour 69 % des tickets en zero-shot et 68 % en few-shot (400 tickets). L'annotation à la main de 30 tickets (60 s'il reste du temps) est en cours.
+### Expérience sur les sorties structurées : le LLM remplit-il correctement la fiche ? *(provisoire)*
+
+On compare les fiches de Haiku à une **référence annotée sur 30 tickets de valid** (tirés au hasard, graine 42), champ par champ, avec deux prompts : **zero-shot** (sans exemple) et **few-shot** (avec exemples). Script : `scripts/mesurer_annotation.py`, résultats dans `resultats/annotation/`. Mode d'emploi : [data/annotations/README.md](data/annotations/README.md).
+
+**Construction de la référence :** Annotation à la main par Thomas sur son fichier : identiques sur les 210 cases. Lïam annotera les mêmes tickets seul également, pour mesurer l'accord entre annotateurs *(à venir)*.
+
+Justesse de Haiku par champ, avec l'intervalle de confiance à 95 % (Wilson) :
+
+| Champ | Zero-shot | Few-shot |
+|---|---|---|
+| `produit` | 73 % [56–86] | 70 % [52–83] |
+| `type_probleme` | 77 % [59–88] | 80 % [63–90] |
+| `nature` | 93 % [79–98] | 87 % [70–95] |
+| `urgence_exprimee` | 83 % [66–93] | 77 % [59–88] |
+| `ton` | 87 % [70–95] | 93 % [79–98] |
+| `impact_large` | 93 % [79–98] | 97 % [83–99] |
+| `mentionne_argent` | 100 % [89–100] | 100 % [89–100] |
+
+- **Les exemples n'aident pas de façon mesurable :** tous les écarts entre zero-shot et few-shot (3 à 7 points) sont bien plus petits que les intervalles (environ ±15 points sur 30 tickets).
+- **Les champs factuels sont fiables** (`mentionne_argent`, `impact_large`) ; **les champs de catégorie le sont moins** (`produit`, `type_probleme`). Plusieurs tickets ne rentrent bien dans aucune catégorie du schéma (pas de catégorie « performance », tickets sans demande) : une partie des erreurs vient du schéma plutôt que du LLM.
+- **Lien avec la classification :** `type_probleme`, le champ qui porte l'essentiel du classifieur, est aussi l'un des moins justes (environ 1 ticket sur 4 faux). À l'inverse, `ton` est extrait correctement mais n'apporte rien au routage : la limite de l'approche A vient à la fois d'erreurs d'extraction et de champs peu utiles.
+
+**Autres mesures sur la partie générative :** sans `temperature` (refusée par Haiku 5.5), 82 % des fiches ressortent identiques sur 50 tickets extraits deux fois. Le champ `nature` est d'accord avec la colonne `type` du jeu de données pour 69 % des tickets en zero-shot et 68 % en few-shot (400 tickets).
 
 ## Limites
-
-*À compléter après l'expérience sur la partie générative.*
 
 - **Données synthétiques et étiquettes bruitées** (par exemple une faille de sécurité d'hôpital envoyée aux Ressources humaines) : aucun modèle ne dépassera un plafond assez bas, et les résultats ne se transposent pas forcément à de vrais tickets.
 - **Petits effectifs :** 400 tickets en test, dont 6 pour General Inquiry et 8 pour Human Resources. Un écart de quelques points entre approches peut n'être que du bruit.
 - **La fiche perd de l'information :** A ne fait pas mieux que le texte brut (C), quel que soit le modèle (régression logistique, arbre, XGBoost). Plusieurs champs (`ton`, `impact_large`) n'apportent rien au routage.
 - **Pas de `temperature` réglable** avec Haiku 5.5 : environ 1 fiche sur 5 change d'une extraction à l'autre. Les expériences restent reproductibles grâce au cache des fiches.
+- **Évaluation de l'extraction sur 30 tickets seulement :** marge d'environ ±15 points par champ, et une référence établie par une seule personne tant que l'accord avec le second annotateur n'est pas mesuré.
