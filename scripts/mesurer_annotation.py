@@ -128,22 +128,6 @@ def mesurer_justesse(reference: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFram
     return pd.DataFrame(lignes), pd.DataFrame(erreurs)
 
 
-def mesurer_corrections(remplis: dict[str, pd.DataFrame]) -> None:
-    """Si un fichier a été pré-rempli par Claude puis relu, combien de cases le relecteur a changées.
-    Peu de corrections peut vouloir dire que Claude avait raison, ou que le relecteur a suivi
-    sans juger (biais d'ancrage) : à signaler dans les limites."""
-    for nom, df in remplis.items():
-        chemin = DOSSIER / f"preremplissage_claude_{nom}.csv"
-        if not chemin.exists():
-            continue
-        pre = pd.read_csv(chemin).set_index("id_source")[CHAMPS_FICHE].map(normaliser)
-        communs = df.index.intersection(pre.index)
-        changes = (df.loc[communs] != pre.loc[communs]).mean()
-        print(f"\n   {nom} : fichier pré-rempli par Claude puis relu ({len(communs)} tickets). "
-              "Part des cases modifiées par le relecteur :")
-        print("   " + ", ".join(f"{c} {v:.0%}" for c, v in changes.items()))
-
-
 def main() -> None:
     SORTIES.mkdir(parents=True, exist_ok=True)
     pd.options.display.float_format = "{:.2f}".format
@@ -169,7 +153,6 @@ def main() -> None:
         print(f"\n1. Accord entre annotateurs : sauté, seul {nom} a annoté ({len(a)} tickets).")
         print("   Limite à signaler : la référence est l'avis d'une seule personne.")
 
-    mesurer_corrections(remplis)
     reference = construire_reference(a, b)
     non_tranches = int(reference.isna().sum().sum())
     print(f"\n2. Référence : {len(reference)} tickets"

@@ -49,7 +49,8 @@ python scripts/entrainer_classifieur.py   # règle (validation croisée), compar
 
 - **Source :** [Tobi-Bueck/customer-support-tickets](https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets) (Hugging Face), licence **CC BY-NC 4.0** (usage non commercial, citation de l'auteur).
 - **Fichier retenu :** `aa_dataset-tickets-multi-lang-5-2-50-version.csv` (version 5, 10 services), tickets **en anglais** uniquement (16 338). Cible : le service (`queue`).
-- **Les tickets sont synthétiques et contiennent beaucoup de paraphrases** : 46 % ont une quasi-copie, presque toujours avec le même service. Un découpage aléatoire gonfle donc les scores (voir Résultats). Les tickets sont regroupés en familles de paraphrases (similarité TF-IDF > 0,7), et l'échantillon n'en garde **qu'un par famille**.
+- **Les tickets sont très probablement générés par une IA**, mais la fiche du jeu de données ne le dit pas : c'est une déduction. Indices : un ton toujours poli ou neutre (aucun client en colère), des produits incohérents (« Codecademy Nuendo »), et l'auteur propose par ailleurs un générateur de tickets synthétiques.
+- **Les tickets contiennent beaucoup de paraphrases** : 46 % ont une quasi-copie, presque toujours avec le même service. Un découpage aléatoire gonfle donc les scores (voir Résultats). Les tickets sont regroupés en familles de paraphrases (similarité TF-IDF > 0,7), et l'échantillon n'en garde **qu'un par famille**.
 - **Échantillon :** 2 000 tickets, stratifiés sur le service, découpés en 1 200 (train) / 400 (valid) / 400 (test) : `data/echantillon.csv`, produit par `scripts/preparer_echantillon.py`. Les fichiers bruts (`data/raw/`) ne sont pas dans le dépôt : le notebook `01_exploration` les télécharge.
 - **Fiches LLM en cache :** `data/fiches_v1_*.csv` et `data/service_llm_*.csv`, extraites le **19 novembre 2026** avec `claude-haiku-5-5`.
 
@@ -88,7 +89,7 @@ LLM utilisé : `claude-haiku-5-5` (Anthropic), extractions du 19 novembre 2026.
 
 On compare les fiches de Haiku à une **référence annotée sur 30 tickets de valid** (tirés au hasard, graine 42), champ par champ, avec deux prompts : **zero-shot** (sans exemple) et **few-shot** (avec exemples). Script : `scripts/mesurer_annotation.py`, résultats dans `resultats/annotation/`. Mode d'emploi : [data/annotations/README.md](data/annotations/README.md).
 
-**Construction de la référence :** Annotation à la main par Thomas sur son fichier : identiques sur les 210 cases. Lïam annotera les mêmes tickets seul également, pour mesurer l'accord entre annotateurs *(à venir)*.
+**Construction de la référence :** Annotation à la main par Thomas. Lïam annotera les mêmes tickets seul également, pour mesurer l'accord entre annotateurs *(à venir)*.
 
 Justesse de Haiku par champ, avec l'intervalle de confiance à 95 % (Wilson) :
 
@@ -110,7 +111,7 @@ Justesse de Haiku par champ, avec l'intervalle de confiance à 95 % (Wilson) :
 
 ## Limites
 
-- **Données synthétiques et étiquettes bruitées** (par exemple une faille de sécurité d'hôpital envoyée aux Ressources humaines) : aucun modèle ne dépassera un plafond assez bas, et les résultats ne se transposent pas forcément à de vrais tickets.
+- **Données probablement synthétiques et étiquettes bruitées** (par exemple une faille de sécurité d'hôpital envoyée aux Ressources humaines) : aucun modèle ne dépassera un plafond assez bas, et les résultats ne se transposent pas forcément à de vrais tickets.
 - **Petits effectifs :** 400 tickets en test, dont 6 pour General Inquiry et 8 pour Human Resources. Un écart de quelques points entre approches peut n'être que du bruit.
 - **La fiche perd de l'information :** A ne fait pas mieux que le texte brut (C), quel que soit le modèle (régression logistique, arbre, XGBoost). Plusieurs champs (`ton`, `impact_large`) n'apportent rien au routage.
 - **Pas de `temperature` réglable** avec Haiku 5.5 : environ 1 fiche sur 5 change d'une extraction à l'autre. Les expériences restent reproductibles grâce au cache des fiches.
