@@ -57,7 +57,7 @@ python scripts/entrainer_classifieur.py   # règle (validation croisée), compar
 ## Rôle de chaque notion
 
 - **Sorties structurées (IA générative) :** le LLM lit le ticket et remplit une **fiche** conforme à un schéma Pydantic : 7 champs à valeurs fixées (`Literal`, booléens), par exemple le produit, le type de problème, l'urgence exprimée et le ton. Le format est garanti, pas le contenu : c'est pourquoi on l'évalue. Aucun champ ne nomme un service, sinon le classifieur recopierait le LLM.
-- **Classification (IA prédictive) :** un classifieur entraîné sur les fiches de 1 200 tickets étiquetés prédit le service. Les champs passent par un `OneHotEncoder`, puis une régression logistique (un arbre de profondeur 4 sert à l'explication).
+- **Classification (IA prédictive) :** un classifieur entraîné sur les fiches de 1 200 tickets étiquetés prédit le service. Les champs passent par un `OneHotEncoder`, puis une régression logistique (un arbre de décision, affiché sur ses 4 premiers niveaux dans `resultats/arbre_A.txt`, sert à l'explication).
 - **Les deux sont nécessaires :** sans le LLM, le classifieur n'a pas de variables (il ne lit pas le texte) ; sans le classifieur, il ne reste qu'un LLM qui classe seul, c'est-à-dire l'approche à laquelle on se compare.
 
 Approches comparées : **A** (LLM → fiche → classifieur, notre application), **B** (LLM seul, comparaison imposée par le sujet), **C** (TF-IDF + régression logistique sur le texte brut, référence sans LLM) et une baseline (classe majoritaire).
@@ -85,27 +85,30 @@ LLM utilisé : `claude-haiku-5-5` (Anthropic), extractions du 19 novembre 2026.
 
 **Exploration (notebook `01_exploration`) :** avec un découpage aléatoire, TF-IDF atteint 0,58 de F1 macro ; en gardant les paraphrases du même côté, il retombe entre 0,30 et 0,36. C'est la raison de l'échantillon à un ticket par famille.
 
-### Expérience sur les sorties structurées : le LLM remplit-il correctement la fiche ? *(provisoire)*
+### Expérience sur les sorties structurées : le LLM remplit-il correctement la fiche ?
 
-On compare les fiches de Haiku à une **référence annotée sur 30 tickets de valid** (tirés au hasard, graine 42), champ par champ, avec deux prompts : **zero-shot** (sans exemple) et **few-shot** (avec exemples). Script : `scripts/mesurer_annotation.py`, résultats dans `resultats/annotation/`. Mode d'emploi : [data/annotations/README.md](data/annotations/README.md).
+**Protocole :** 30 tickets de valid tirés au hasard (graine 42). Thomas et Lïam ont rempli la fiche **chacun de leur côté**, avec les mêmes consignes que le LLM. On mesure leur accord, puis on compare les fiches de Haiku à chacun d'eux, champ par champ, avec deux prompts : **zero-shot** (sans exemple) et **few-shot** (avec exemples). Script : `scripts/mesurer_annotation.py`, résultats dans `resultats/annotation/`. Mode d'emploi : [data/annotations/README.md](data/annotations/README.md).
 
-**Construction de la référence :** Annotation à la main par Thomas. Lïam annotera les mêmes tickets seul également, pour mesurer l'accord entre annotateurs *(à venir)*.
+Accord entre les deux annotateurs (`accord.csv`) et justesse de Haiku en zero-shot par rapport à chacun d'eux (`justesse_par_annotateur.csv`). Le kappa de Cohen corrige l'accord du hasard : 0 = pas mieux que le hasard, 1 = accord parfait.
 
-Justesse de Haiku par champ, avec l'intervalle de confiance à 95 % (Wilson) :
+| Champ | Accord Thomas / Lïam (kappa) | Haiku / Thomas | Haiku / Lïam |
+|---|---|---|---|
+| `mentionne_argent` | 97 % (0,65) | 100 % [89–100] | 97 % [83–99] |
+| `impact_large` | 73 % (0,17) | 93 % [79–98] | 73 % [56–86] |
+| `produit` | 67 % (0,56) | 73 % [56–86] | 53 % [36–70] |
+| `ton` | 63 % (0,32) | 87 % [70–95] | 57 % [39–73] |
+| `type_probleme` | 57 % (0,49) | 77 % [59–88] | 57 % [39–73] |
+| `nature` | 50 % (0,18) | 93 % [79–98] | 53 % [36–70] |
+| `urgence_exprimee` | 50 % (0,09) | 83 % [66–93] | 60 % [42–75] |
 
-| Champ | Zero-shot | Few-shot |
-|---|---|---|
-| `produit` | 73 % [56–86] | 70 % [52–83] |
-| `type_probleme` | 77 % [59–88] | 80 % [63–90] |
-| `nature` | 93 % [79–98] | 87 % [70–95] |
-| `urgence_exprimee` | 83 % [66–93] | 77 % [59–88] |
-| `ton` | 87 % [70–95] | 93 % [79–98] |
-| `impact_large` | 93 % [79–98] | 97 % [83–99] |
-| `mentionne_argent` | 100 % [89–100] | 100 % [89–100] |
+Entre crochets : intervalle de confiance à 95 % (Wilson), environ ±15 points sur 30 tickets.
 
-- **Les exemples n'aident pas de façon mesurable :** tous les écarts entre zero-shot et few-shot (3 à 7 points) sont bien plus petits que les intervalles (environ ±15 points sur 30 tickets).
-- **Les champs factuels sont fiables** (`mentionne_argent`, `impact_large`) ; **les champs de catégorie le sont moins** (`produit`, `type_probleme`). Plusieurs tickets ne rentrent bien dans aucune catégorie du schéma (pas de catégorie « performance », tickets sans demande) : une partie des erreurs vient du schéma plutôt que du LLM.
-- **Lien avec la classification :** `type_probleme`, le champ qui porte l'essentiel du classifieur, est aussi l'un des moins justes (environ 1 ticket sur 4 faux). À l'inverse, `ton` est extrait correctement mais n'apporte rien au routage : la limite de l'approche A vient à la fois d'erreurs d'extraction et de champs peu utiles.
+- **Deux humains ne s'accordent qu'une fois sur deux sur les champs flous** (`nature`, `urgence_exprimee`, kappa proche de 0) : les définitions du schéma sont ambiguës, même pour des humains. Sur ces champs, on ne peut pas exiger du LLM plus de constance que des annotateurs.
+- **La justesse du LLM dépend de qui sert de référence :** 20 à 40 points d'écart entre Thomas et Lïam sur la plupart des champs. Il n'y a donc pas un score de justesse unique par champ. Une partie de l'écart vient de consignes appliquées différemment : par exemple, 11 tickets classés `low` en urgence par Thomas sont `medium` pour Lïam.
+- **Seul `mentionne_argent` est fiable pour tout le monde** (97 à 100 %).
+- **Les exemples n'aident pas de façon mesurable**, quelle que soit la référence : les écarts entre zero-shot et few-shot (0 à 7 points) restent dans les intervalles.
+- **Lien avec la classification :** `type_probleme`, le champ qui porte l'essentiel du classifieur, est aussi l'un de ceux sur lesquels humains et LLM s'accordent le moins (57 à 77 %). À l'inverse, `ton` n'apporte rien au routage. La limite de l'approche A vient à la fois d'un schéma ambigu, d'erreurs d'extraction et de champs peu utiles.
+- **Désaccords non tranchés :** les 73 désaccords entre annotateurs sont listés dans `data/annotations/desaccords.csv`, mais n'ont pas été mis en commun. Il n'y a donc pas de référence commune. Le fichier `justesse.csv`, calculé sur les seules cases où les deux annotateurs sont d'accord (15 à 29 tickets selon le champ), ne garde que les cas faciles : il surestime la justesse et n'est pas utilisé ici.
 
 **Autres mesures sur la partie générative :** sans `temperature` (refusée par Haiku 5.5), 82 % des fiches ressortent identiques sur 50 tickets extraits deux fois. Le champ `nature` est d'accord avec la colonne `type` du jeu de données pour 69 % des tickets en zero-shot et 68 % en few-shot (400 tickets).
 
@@ -115,4 +118,4 @@ Justesse de Haiku par champ, avec l'intervalle de confiance à 95 % (Wilson) :
 - **Petits effectifs :** 400 tickets en test, dont 6 pour General Inquiry et 8 pour Human Resources. Un écart de quelques points entre approches peut n'être que du bruit.
 - **La fiche perd de l'information :** A ne fait pas mieux que le texte brut (C), quel que soit le modèle (régression logistique, arbre, XGBoost). Plusieurs champs (`ton`, `impact_large`) n'apportent rien au routage.
 - **Pas de `temperature` réglable** avec Haiku 5.5 : environ 1 fiche sur 5 change d'une extraction à l'autre. Les expériences restent reproductibles grâce au cache des fiches.
-- **Évaluation de l'extraction sur 30 tickets seulement :** marge d'environ ±15 points par champ, et une référence établie par une seule personne tant que l'accord avec le second annotateur n'est pas mesuré.
+- **Évaluation de l'extraction sur 30 tickets seulement :** marge d'environ ±15 points par champ. Les deux annotateurs s'accordent mal sur les champs flous et leurs désaccords n'ont pas été tranchés : la justesse du LLM est donnée par rapport à chacun d'eux, sans référence commune.

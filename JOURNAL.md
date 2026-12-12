@@ -409,9 +409,9 @@ Tout ce qui suit se fait à partir des fichiers `data/*.csv` :
    - regarder l'importance des variables et SHAP.
 2. **Approche C : TF-IDF + régression logistique** sur le texte de `echantillon.csv`, même découpage. — *fait le 25 novembre*
 3. **Évaluation finale, une seule fois, sur test** : baseline, A, B (`service_llm_test.csv`) et C. Mesures : F1 macro, exactitude, matrices de confusion. — *faite le 25 novembre (voir plus haut)*
-4. **Expérience générative** — *fichiers d'annotation prêts le 25 novembre (`data/annotations/`) ; reste à annoter puis mesurer*
+4. **Expérience générative** — *faite : 30 tickets annotés par Thomas et par Lïam séparément, accord et justesse du LLM par rapport à chacun mesurés par `scripts/mesurer_annotation.py` (résultats dans le README) ; désaccords non mis en commun*
    - annoter à la main 30 tickets de valid (60 s'il reste du temps), à deux, séparément ;
    - mesurer la justesse champ par champ de `fiches_v1_valid.csv` (zero-shot) et de `fiches_v1_fewshot_valid.csv` (few-shot).
-5. **Application Streamlit** — *faite le 25 novembre : onglet démo sans clé (tickets de valid déjà extraits) et onglet nouveau ticket avec clé ; reste une page « Expériences » qui affiche les résultats.*
+5. **Application Streamlit** — *faite le 25 novembre : onglet démo sans clé (tickets de valid déjà extraits) et onglet nouveau ticket avec clé ; page « Expériences » non faite : les résultats sont dans le README et dans `resultats/`.*
 
 **Si le schéma ou un prompt change**, il faut ré-extraire, donc une clé (environ 3 minutes, environ 0,60 $).

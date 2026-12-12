@@ -23,7 +23,8 @@ Déroulé, sur les tickets dont les 7 champs sont remplis :
    sur 30 tickets, il fait environ ±15 points. Deux justesses dont les intervalles se
    recouvrent largement ne sont pas différentes.
 
-Sorties dans resultats/annotation/ : accord.csv, justesse.csv, erreurs_llm.csv.
+Sorties dans resultats/annotation/ : accord.csv, justesse.csv, erreurs_llm.csv, et, quand les
+deux annotateurs ont rempli leur fichier, justesse_par_annotateur.csv (le LLM comparé à chacun).
 """
 
 import sys
@@ -147,6 +148,14 @@ def main() -> None:
         desaccords.to_csv(DOSSIER / "desaccords.csv", index=False)
         print(f"   {len(desaccords)} désaccords écrits dans {DOSSIER / 'desaccords.csv'} : remplir la "
               "colonne `reference` ensemble, puis l'enregistrer sous le nom reference.csv.")
+
+        # Tant que les désaccords ne sont pas tranchés : le LLM comparé à chaque annotateur séparément.
+        par_annotateur = pd.concat(
+            [mesurer_justesse(df)[0].assign(annotateur=nom) for nom, df in ((ANNOTATEURS[0], a), (ANNOTATEURS[1], b))])
+        par_annotateur.to_csv(SORTIES / "justesse_par_annotateur.csv", index=False)
+        print("\n   Justesse du LLM par rapport à chaque annotateur (zero-shot) :")
+        print(par_annotateur[par_annotateur.variante == "zero-shot"]
+              .pivot(index="champ", columns="annotateur", values="justesse").loc[CHAMPS_FICHE].to_string())
     else:
         nom = next(iter(remplis))
         a, b = remplis[nom], None
