@@ -192,15 +192,15 @@ ia-ticket-support/
 │   ├── echantillon.csv       ← l'échantillon de travail (train / valid / test)
 │   ├── fiches_v1_*.csv       ← les extractions LLM (cache)
 │   ├── service_llm_*.csv     ← les réponses de l'approche B (cache)
-│   └── annotations.csv       ← vos ~60 tickets annotés à la main (à venir)
-├── scripts/                  ← échantillon, extractions LLM, entraînement des classifieurs
+│   └── annotations/          ← annotation à la main : un fichier Excel par annotateur, désaccords
+├── scripts/                  ← échantillon, extractions LLM, entraînement, évaluation sur test, annotation
 ├── notebooks/
-│   ├── 01_exploration.ipynb  ← données, fuite par paraphrases, diagnostic des fiches
-│   └── 02_resultats.ipynb    ← figures de l'évaluation finale (à venir)
-├── resultats/                ← scores et arbre lisible
+│   └── 01_exploration.ipynb  ← données, fuite par paraphrases, diagnostic des fiches
+├── resultats/                ← scores, matrices de confusion, arbre lisible, annotation
 ├── src/ia_ticket_support/    ← le package Python (installable : pip install -e .)
-│   ├── llm.py                ← client, schéma Pydantic, fonction extraire(), classer_direct()
-│   └── features.py           ← fiche → DataFrame pour le modèle
+│   ├── llm.py                ← client, schéma Pydantic, prompts, appeler() (tâches fiche, fiche_fewshot, service)
+│   ├── features.py           ← fiche → DataFrame pour le modèle
+│   └── modeles.py            ← définition des classifieurs (approches A et C)
 ├── models/
 │   ├── classifieur.joblib    ← approche A
 │   ├── arbre.joblib          ← approche A, version lisible
@@ -351,7 +351,7 @@ Script `scripts/entrainer_classifieur.py` (au lieu d'un notebook : relançable d
 - [x] `X` = les colonnes de la fiche, `y` = le service. *(25 nov.)*
 - [x] Baseline `DummyClassifier` → score de référence. *(25 nov.)*
 - [x] `Pipeline(ColumnTransformer(OneHotEncoder), LogisticRegression)` → premier vrai modèle. *(25 nov.)*
-- [x] Un arbre de décision (lisible : vous pourrez le montrer en cours) *(25 nov., profondeur 4, `resultats/arbre_A.txt`)*
+- [x] Un arbre de décision (lisible : vous pourrez le montrer en cours) *(25 nov., profondeur 12 réglée en validation croisée, affiché sur 4 niveaux dans `resultats/arbre_A.txt`)*
 - [x] puis XGBoost ou une forêt aléatoire. *(25 nov. : XGBoost, à égalité avec la régression logistique)*
 - [x] Réglage des hyperparamètres par **validation croisée** sur train (ou sur valid pour XGBoost avec arrêt anticipé). *(25 nov. : `GridSearchCV` à 5 plis, F1 macro)*
 - [x] `joblib.dump` du meilleur pipeline dans `models/`. *(25 nov.)*
@@ -372,15 +372,15 @@ Voir le §7 ci-dessous. C'est la partie qui rapporte le plus de points et que le
 **Annotation à la main (expérience générative, §7.2)** — mode d'emploi : [data/annotations/README.md](data/annotations/README.md)
 
 - [x] Préparer les fichiers : 60 tickets de valid (graine 42), un fichier Excel par annotateur, listes déroulantes, sans la fiche du LLM ni le service. *(25 nov., `scripts/preparer_annotation.py`)*
-- [ ] Lot 1 : tickets 1 à 30, annotés **chacun de son côté** (Thomas, Lïam).
-- [ ] Lot 2, facultatif : tickets 31 à 60, s'il reste du temps.
-- [ ] Mesurer l'accord entre annotateurs, puis mettre en commun les désaccords pour obtenir une référence. *(script prêt le 1er déc. : `scripts/mesurer_annotation.py`, testé sur des annotations simulées)*
-- [ ] Mesurer la justesse du LLM par champ, en zero-shot et en few-shot.
+- [x] Lot 1 : tickets 1 à 30, annotés **chacun de son côté** (Thomas, Lïam). *(8 déc.)*
+- [ ] Lot 2, facultatif : tickets 31 à 60, s'il reste du temps. *(non fait)*
+- [x] Mesurer l'accord entre annotateurs, puis mettre en commun les désaccords pour obtenir une référence. *(8 déc. : accord et kappa mesurés par `scripts/mesurer_annotation.py` ; les 73 désaccords n'ont pas été mis en commun, il n'y a donc pas de référence commune, voir README)*
+- [x] Mesurer la justesse du LLM par champ, en zero-shot et en few-shot. *(8 déc. : par rapport à chaque annotateur séparément, `resultats/annotation/justesse_par_annotateur.csv`)*
 
 ### Étape 7 — README, nettoyage, exposé (S4)
 
-- [ ] README : installation et lancement (testé sur une machine vierge, ou au moins dans un dossier cloné à neuf), données + source + **licence CC BY-NC 4.0**, rôle de chaque notion, tableaux de résultats, **limites**.
-- [ ] Vérifier qu'aucune clé n'est dans l'historique git (`git log -p | grep -i key`). *(vérifié le 25 nov. : aucune clé, `.env` jamais commité ; à refaire juste avant la remise)*
+- [x] README : installation et lancement (testé sur une machine vierge, ou au moins dans un dossier cloné à neuf), données + source + **licence CC BY-NC 4.0**, rôle de chaque notion, tableaux de résultats, **limites**. *(12 déc. ; installation non testée dans un clone neuf)*
+- [x] Vérifier qu'aucune clé n'est dans l'historique git (`git log -p | grep -i key`). *(revérifié le 12 déc. : aucune clé, `.env` jamais commité)*
 - [ ] Préparer et **répéter** l'exposé avec un chronomètre (§9).
 - [ ] Préparer un plan B si l'API ne répond pas le jour J : Ollama en local, ou des exemples dont la réponse est déjà en cache. *(en partie : l'onglet démo de l'app fonctionne sans clé depuis le 25 nov.)*
 
@@ -531,12 +531,12 @@ Préparez une réponse de 30 secondes à chacune, **chacun de votre côté**.
 
 **Expériences**
 - [x] Une expérience mesurée sur la classification, sur un test jamais vu. *(25 nov. : `scripts/evaluer_test.py`)*
-- [ ] Une expérience mesurée sur l'extraction, sur des cas annotés à la main.
+- [x] Une expérience mesurée sur l'extraction, sur des cas annotés à la main. *(8 déc. : 30 tickets, deux annotateurs)*
 - [x] Baseline présente ; métriques adaptées au déséquilibre.
 
 **Dépôt**
-- [x] Aucune clé d'API dans le code ni dans l'historique ; `.env.example` fourni. *(vérifié le 25 nov., à refaire avant la remise)*
-- [ ] README : installation, lancement, données + source + licence (CC BY-NC 4.0), rôle des deux notions, résultats, limites.
+- [x] Aucune clé d'API dans le code ni dans l'historique ; `.env.example` fourni. *(revérifié le 12 déc.)*
+- [x] README : installation, lancement, données + source + licence (CC BY-NC 4.0), rôle des deux notions, résultats, limites.
 - [ ] Remis avant le **dimanche 13 décembre, 23 h 59**.
 
 **Exposé**
