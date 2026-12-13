@@ -28,6 +28,7 @@ Un LLM transforme un ticket rédigé librement en fiche structurée ; un classif
 | L'échantillon et les fiches du LLM en cache | `data/` |
 | L'exploration des données (fuite par paraphrases) | `notebooks/01_exploration.ipynb` |
 | Les décisions datées et leur justification | [JOURNAL.md](JOURNAL.md) |
+| La feuille de route du projet (étapes, expériences prévues, check-list) | [roadmap.md](roadmap.md) |
 | Le diaporama de la soutenance | `presentation/` |
 
 ## Installation

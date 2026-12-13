@@ -18,6 +18,5 @@ data/raw/
 uv.lock
 
 # Documents de travail internes (gardés en local, hors du rendu)
-roadmap.md
 projet-cours-utile/
 .claude/
