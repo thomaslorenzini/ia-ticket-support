@@ -3,7 +3,32 @@
 Projet du module d'IA (BUT 3) — sujet 5 : **classification × sorties structurées**.
 Un LLM transforme un ticket rédigé librement en fiche structurée ; un classifieur entraîné sur ces fiches prédit le service destinataire. L'application compare cette approche à un LLM qui classe seul.
 
-Feuille de route : [roadmap.md](roadmap.md) · Consignes : [projet-cours-utile/Projet.md](projet-cours-utile/Projet.md)
+## En bref
+
+- **Aucune approche ne se détache.** Fiche du LLM + classifieur (A), LLM seul (B) et TF-IDF sur le texte (C) battent tous la baseline, mais restent à 2 ou 3 points les uns des autres (F1 macro de 0,22 à 0,28 sur test), ce qui est de l'ordre du bruit sur 400 tickets.
+- **La limite de A vient de la fiche, pas du modèle :** régression logistique, arbre et XGBoost font jeu égal, et un seul champ (`type_probleme`) porte presque tout le classifieur.
+- **Le schéma est ambigu même pour des humains :** deux annotateurs ne s'accordent qu'une fois sur deux sur les champs flous. On ne peut pas exiger du LLM plus de constance qu'eux.
+
+![L'application : la fiche produite par le LLM, puis le service prédit par les approches A, B et C](presentation/demo_app_diapo7.png)
+
+*Onglet Démo, ticket n° 17 (service réel : Customer Service). A le trouve avec 29 % de probabilité ; B choisit Sales and Pre-Sales, C Technical Support.*
+
+## Où trouver quoi
+
+| Je cherche… | Où |
+|---|---|
+| L'application | `app.py` (Streamlit) |
+| Le schéma de la fiche, les prompts, les appels au LLM | `src/ia_ticket_support/llm.py` |
+| La préparation des données et les classifieurs | `src/ia_ticket_support/features.py`, `src/ia_ticket_support/modeles.py` |
+| Les scripts (échantillon, extraction, entraînement, test, annotation) | `scripts/` (voir « Reproduire les expériences ») |
+| Les classifieurs entraînés | `models/` |
+| Les résultats sur test : scores, scores par service, matrices de confusion | `resultats/test/` |
+| Le réglage (validation croisée), la comparaison sur valid, l'arbre lisible | `resultats/` |
+| Les résultats de l'annotation à la main | `resultats/annotation/` ; fichiers et protocole dans `data/annotations/` ([mode d'emploi](data/annotations/README.md)) |
+| L'échantillon et les fiches du LLM en cache | `data/` |
+| L'exploration des données (fuite par paraphrases) | `notebooks/01_exploration.ipynb` |
+| Les décisions datées et leur justification | [JOURNAL.md](JOURNAL.md) |
+| Le diaporama de la soutenance | `presentation/` |
 
 ## Installation
 
@@ -11,10 +36,10 @@ Feuille de route : [roadmap.md](roadmap.md) · Consignes : [projet-cours-utile/P
 uv venv --python 3.12
 source .venv/bin/activate
 uv pip install -e ".[notebooks]"   # ou : uv pip install -r requirements.txt
-cp .env.example .env    # puis renseigner ANTHROPIC_API_KEY dans .env
+cp .env.example .env    # facultatif : renseigner ANTHROPIC_API_KEY dans .env
 ```
 
-Vérifier la clé :
+La clé n'est nécessaire que pour analyser un nouveau ticket ou relancer les extractions. Pour la vérifier :
 
 ```bash
 python scripts/test_llm.py
@@ -26,24 +51,21 @@ python scripts/test_llm.py
 streamlit run app.py
 ```
 
-- Onglet **Démo** : fonctionne **sans clé**, sur les tickets de validation déjà passés par le LLM (`data/*.csv`).
-- Onglet **Nouveau ticket** : demande `ANTHROPIC_API_KEY` dans `.env`.
-- Les classifieurs sont entraînés hors de l'application, puis chargés depuis `models/` :
+- Onglet **Démo** : fonctionne **sans clé**, sur les 400 tickets de validation déjà passés par le LLM (`data/*.csv`).
+- Onglet **Nouveau ticket** : demande `ANTHROPIC_API_KEY` dans `.env`. Le LLM remplit la fiche et choisit un service en direct (deux appels, moins d'un centime).
+- Les classifieurs sont entraînés **hors de l'application** et chargés une fois depuis `models/` : rien n'est réentraîné au lancement.
 
-```bash
-python scripts/entrainer_classifieur.py   # règle (validation croisée), compare sur valid, réécrit models/ et resultats/
-```
+## Reproduire les expériences
 
-## Structure du code
+Inutile pour utiliser l'application : tous les résultats sont déjà dans le dépôt. Les scripts se lancent depuis la racine, dans cet ordre :
 
-- `src/ia_ticket_support/llm.py` : schémas, prompts et appels au LLM (importé par les scripts et l'application).
-- `src/ia_ticket_support/features.py` : préparation des données des classifieurs (fiche → X, texte brut).
-- `src/ia_ticket_support/modeles.py` : définition des classifieurs (approches A et C).
-- `scripts/` : préparation de l'échantillon, extractions LLM, entraînement des classifieurs, évaluation finale sur test, préparation de l'annotation, test de la clé.
-- `models/` : classifieurs entraînés ; `resultats/` : scores et arbre lisible.
-- `notebooks/01_exploration.ipynb` : exploration des données, fuite par paraphrases, diagnostic des fiches (sans appel au LLM).
-- `data/annotations/` : fichiers d'annotation à la main des fiches, avec leur [mode d'emploi](data/annotations/README.md).
-- `app.py` : l'application Streamlit.
+| Étape | Commande | Remarque |
+|---|---|---|
+| 1. Échantillon | `python scripts/preparer_echantillon.py` | Lit les fichiers bruts de `data/raw/`, que le notebook `01_exploration` télécharge. |
+| 2. Extractions LLM | `python scripts/extraire_fiches.py --tache fiche --split train` (puis `valid`, `test`, et les tâches `fiche_fewshot` et `service`) | **Payant, clé requise** (environ 3 minutes et 0,60 $ pour tout). Les fiches sont déjà en cache dans `data/`. |
+| 3. Classifieurs | `python scripts/entrainer_classifieur.py` | ⚠️ **Réécrit `models/` et `resultats/`.** |
+| 4. Évaluation sur test | `python scripts/evaluer_test.py` | Refuse de se relancer (le test ne s'évalue qu'une fois), sauf avec `--forcer`. |
+| 5. Annotation | `python scripts/mesurer_annotation.py` | Lit les fichiers remplis à la main dans `data/annotations/`. |
 
 ## Données
 
@@ -62,6 +84,22 @@ python scripts/entrainer_classifieur.py   # règle (validation croisée), compar
 
 Approches comparées : **A** (LLM → fiche → classifieur, notre application), **B** (LLM seul, comparaison imposée par le sujet), **C** (TF-IDF + régression logistique sur le texte brut, référence sans LLM) et une baseline (classe majoritaire).
 
+## Nos choix et pourquoi
+
+Détails et alternatives écartées : [JOURNAL.md](JOURNAL.md).
+
+| Choix | Pourquoi |
+|---|---|
+| Un seul ticket par famille de paraphrases | Sinon une copie est en entraînement et l'autre en test : le modèle *reconnaît* au lieu de *généraliser*. TF-IDF passe de 0,58 de F1 macro (découpage aléatoire) à 0,30–0,36 une fois la fuite retirée. |
+| Champs de la fiche en `Literal` ou booléens | Le LLM ne peut répondre que dans une liste fermée : des catégories propres pour le `OneHotEncoder`, sans valeur inventée ni faute de frappe. |
+| Aucun champ ne nomme un service | Sinon A ne ferait que recopier la réponse du LLM, et la comparaison avec B n'aurait plus de sens. |
+| `OneHotEncoder` + régression logistique | Les champs sont des catégories sans ordre. Sur valid, régression logistique, arbre et XGBoost sont à égalité (écart de F1 macro < 0,02) : on garde le plus simple, qui donne aussi des probabilités affichées dans l'application. |
+| F1 macro comme métrique principale | Les services sont déséquilibrés : répondre toujours Technical Support donne 29 % d'exactitude mais 0,05 de F1 macro. La F1 macro compte chaque service autant, même les rares. |
+| Réglage en validation croisée sur train, choix sur valid, test évalué une seule fois | Régler ou choisir un modèle d'après le test, c'est tricher sans le vouloir. Le script d'évaluation refuse de se relancer. |
+| Prompt zero-shot dans l'application | Le prompt few-shot (3 exemples) ne fait pas mieux de façon mesurable, pour un prompt plus long. |
+| B ne reçoit que le nom des services | Pas de description rédigée par nous, pour ne pas l'avantager ni le désavantager artificiellement. |
+| Claude Haiku 5.5 | Peu cher, rapide, gère les sorties structurées. Pas de `temperature` réglable : la stabilité vient du schéma fermé, d'un `effort` à `low` et du cache des fiches. |
+
 ## Résultats des expériences
 
 ### Expérience principale (classification) : évaluation finale sur test
@@ -76,7 +114,7 @@ Approches comparées : **A** (LLM → fiche → classifieur, notre application),
 | C · TF-IDF → régression logistique | 0,36 | **0,28** |
 
 - **Métrique principale : la F1 macro**, parce que les services sont déséquilibrés : chaque service compte autant, même les rares.
-- Les trois approches battent nettement la baseline. L'ordre **C ≥ A ≥ B** est le même en validation croisée, sur valid et sur test, mais les écarts (2 à 3 points) sont de l'ordre du bruit sur 400 tickets : **aucune approche ne se détache clairement.**
+- Les trois approches battent nettement la baseline. En F1 macro, C devance A en validation croisée, sur valid et sur test, et A devance B sur valid et sur test (B n'a rien à entraîner, donc pas de validation croisée). Mais les écarts (2 à 3 points) sont de l'ordre du bruit sur 400 tickets : **aucune approche ne se détache clairement.**
 - **Le LLM seul ne connaît pas les conventions de ce support** : il ne prédit jamais Customer Service et envoie 77 tickets à Sales and Pre-Sales, qui n'en a que 12.
 - Pour A, la régression logistique, un arbre et XGBoost sont à égalité : **la limite vient de la fiche, pas du modèle.** Le champ `type_probleme` porte l'essentiel du modèle ; `ton` et `impact_large` n'apportent rien (importance par permutation).
 - Tous réussissent Billing and Payments et Service Outages ; aucun ne trouve General Inquiry (6 tickets) ni Human Resources (8) ; Technical, IT et Product Support se confondent (matrices de confusion dans `resultats/test/`).
@@ -103,7 +141,7 @@ Accord entre les deux annotateurs (`accord.csv`) et justesse de Haiku en zero-sh
 
 Entre crochets : intervalle de confiance à 95 % (Wilson), environ ±15 points sur 30 tickets.
 
-- **Deux humains ne s'accordent qu'une fois sur deux sur les champs flous** (`nature`, `urgence_exprimee`, kappa proche de 0) : les définitions du schéma sont ambiguës, même pour des humains. Sur ces champs, on ne peut pas exiger du LLM plus de constance que des annotateurs.
+- **Deux humains ne s'accordent qu'une fois sur deux sur les champs flous** (`nature`, `urgence_exprimee` : kappa de 0,18 et 0,09, à peine mieux que le hasard) : les définitions du schéma sont ambiguës, même pour des humains. Sur ces champs, on ne peut pas exiger du LLM plus de constance que des annotateurs.
 - **La justesse du LLM dépend de qui sert de référence :** 20 à 40 points d'écart entre Thomas et Lïam sur la plupart des champs. Il n'y a donc pas un score de justesse unique par champ. Une partie de l'écart vient de consignes appliquées différemment : par exemple, 11 tickets classés `low` en urgence par Thomas sont `medium` pour Lïam.
 - **Seul `mentionne_argent` est fiable pour tout le monde** (97 à 100 %).
 - **Les exemples n'aident pas de façon mesurable**, quelle que soit la référence : les écarts entre zero-shot et few-shot (0 à 7 points) restent dans les intervalles.
@@ -119,3 +157,11 @@ Entre crochets : intervalle de confiance à 95 % (Wilson), environ ±15 points s
 - **La fiche perd de l'information :** A ne fait pas mieux que le texte brut (C), quel que soit le modèle (régression logistique, arbre, XGBoost). Plusieurs champs (`ton`, `impact_large`) n'apportent rien au routage.
 - **Pas de `temperature` réglable** avec Haiku 5.5 : environ 1 fiche sur 5 change d'une extraction à l'autre. Les expériences restent reproductibles grâce au cache des fiches.
 - **Évaluation de l'extraction sur 30 tickets seulement :** marge d'environ ±15 points par champ. Les deux annotateurs s'accordent mal sur les champs flous et leurs désaccords n'ont pas été tranchés : la justesse du LLM est donnée par rapport à chacun d'eux, sans référence commune.
+- **Les tickets partent vers une API externe :** sur de vrais tickets, qui contiennent des données personnelles, ce ne serait pas acceptable en l'état.
+
+### Ce qu'on ferait autrement
+
+- **Tester sur de vrais tickets**, pour savoir si les conclusions tiennent hors d'un jeu synthétique.
+- **Donner au classifieur la fiche et le texte**, au lieu de choisir entre les deux : la fiche résume, le texte garde le détail.
+- **Revoir le schéma :** trancher les désaccords d'annotation, préciser les définitions des champs flous (`nature`, `urgence_exprimee`) et retirer les champs inutiles au routage (`ton`, `impact_large`).
+- **Utiliser un LLM local** pour garder les données chez soi.

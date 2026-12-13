@@ -16,3 +16,8 @@ data/raw/
 .vscode/
 .python-version
 uv.lock
+
+# Documents de travail internes (gardés en local, hors du rendu)
+roadmap.md
+projet-cours-utile/
+.claude/

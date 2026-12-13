@@ -5,7 +5,7 @@ Lancement, depuis la racine du dépôt :
 
 Deux appels : un texte simple, puis une sortie structurée (schéma Pydantic)
 sur un ticket inventé. Le schéma ci-dessous n'est qu'un exemple de test :
-le vrai schéma du projet se conçoit après avoir lu les tickets (roadmap, étape 2).
+le vrai schéma du projet est dans src/ia_ticket_support/llm.py.
 """
 
 import sys
